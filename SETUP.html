@@ -1,0 +1,88 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>การติดตั้งเครื่องมือสำหรับคอร์ส C#</title><style>
+:root{--ink:#1b2430;--muted:#5d6977;--line:#d6dce3;--soft:#f3f5f8;--accent:#c98a00;--link:#1f5fa8}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.7 "Sarabun","Leelawadee UI","Tahoma",sans-serif}
+main{max-width:860px;margin:0 auto;padding:24px 20px 60px}
+nav{font-size:14px;margin-bottom:18px;color:var(--muted)}
+nav a{color:var(--link);text-decoration:none}
+h1{font-size:28px;line-height:1.3;margin:0 0 16px;border-bottom:3px solid var(--accent);padding-bottom:8px}
+h2{font-size:22px;margin:32px 0 10px;border-bottom:1px solid var(--line);padding-bottom:4px}
+h3{font-size:18px;margin:24px 0 8px}
+a{color:var(--link)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{background:var(--soft)}
+code{font-family:Consolas,"Courier New",monospace;font-size:.92em;background:var(--soft);padding:1px 5px;border-radius:4px}
+pre{background:#f6f8fa;border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;line-height:1.5}
+pre code{background:none;padding:0;font-size:14px}
+blockquote{margin:12px 0;padding:8px 14px;border-left:4px solid var(--accent);background:#fff8e6}
+blockquote p{margin:4px 0}
+li{margin:3px 0}
+.box{font-size:1.15em;margin-right:4px}
+ul.files{list-style:none;padding:0}
+@media print{nav{display:none}main{padding:0}pre,table,blockquote{break-inside:avoid}h2,h3{break-after:avoid}a{color:inherit;text-decoration:none}}
+body{background:#f6f8fb url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27240%27%20height%3D%27240%27%20viewBox%3D%270%200%20240%20240%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%231f5fa8%27%20stroke-opacity%3D%27.075%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%3E%3Cpath%20d%3D%27M0%2040H60L80%2060V120H140%27/%3E%3Cpath%20d%3D%27M240%20170H180L160%20150V90H120%27/%3E%3Cpath%20d%3D%27M40%20240V190L60%20170H100%27/%3E%3Cpath%20d%3D%27M120%200V30L140%2050H210V80%27/%3E%3Cpath%20d%3D%27M0%20200H20L40%20180V140%27/%3E%3Cpath%20d%3D%27M200%20240V210L220%20190H240%27/%3E%3C/g%3E%3Cg%20fill%3D%27%231f5fa8%27%20fill-opacity%3D%27.09%27%3E%3Ccircle%20cx%3D%27140%27%20cy%3D%27120%27%20r%3D%274%27/%3E%3Ccircle%20cx%3D%27120%27%20cy%3D%2790%27%20r%3D%274%27/%3E%3Ccircle%20cx%3D%27100%27%20cy%3D%27170%27%20r%3D%274%27/%3E%3Ccircle%20cx%3D%27210%27%20cy%3D%2780%27%20r%3D%274%27/%3E%3Ccircle%20cx%3D%2740%27%20cy%3D%27140%27%20r%3D%274%27/%3E%3C/g%3E%3Crect%20x%3D%27176%27%20y%3D%27112%27%20width%3D%2740%27%20height%3D%2726%27%20rx%3D%273%27%20fill%3D%27none%27%20stroke%3D%27%23c98a00%27%20stroke-opacity%3D%27.1%27%20stroke-width%3D%272%27/%3E%3Cg%20stroke%3D%27%23c98a00%27%20stroke-opacity%3D%27.1%27%20stroke-width%3D%272%27%3E%3Cpath%20d%3D%27M184%20112v-6M196%20112v-6M208%20112v-6M184%20138v6M196%20138v6M208%20138v6%27/%3E%3C/g%3E%3C/svg%3E") repeat}body::before{content:'';position:fixed;right:-40px;bottom:-30px;width:520px;height:340px;max-width:70vw;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27520%27%20height%3D%27340%27%20viewBox%3D%270%200%20520%20340%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%230E7C86%27%20stroke-opacity%3D%27.10%27%20stroke-width%3D%276%27%20stroke-linejoin%3D%27round%27%20stroke-linecap%3D%27round%27%3E%3Cpath%20d%3D%27M60%20200H430a26%2014%200%200%201%200%2014H60z%27/%3E%3Cpath%20d%3D%27M80%20140H410a22%2012%200%200%201%200%2012H80z%27/%3E%3Cpath%20d%3D%27M100%20152v48M250%20152v48M390%20152v48%27/%3E%3Crect%20x%3D%27110%27%20y%3D%27100%27%20width%3D%2790%27%20height%3D%2740%27%20rx%3D%276%27/%3E%3Crect%20x%3D%27215%27%20y%3D%27112%27%20width%3D%27120%27%20height%3D%2728%27%20rx%3D%274%27/%3E%3Crect%20x%3D%27350%27%20y%3D%2786%27%20width%3D%2734%27%20height%3D%2754%27%20rx%3D%274%27/%3E%3Crect%20x%3D%27384%27%20y%3D%2740%27%20width%3D%2714%27%20height%3D%2760%27%20rx%3D%273%27/%3E%3Cpath%20d%3D%27M262%20112V20%27/%3E%3Cpath%20d%3D%27M436%20214v40%27/%3E%3Ccircle%20cx%3D%27140%27%20cy%3D%27270%27%20r%3D%2755%27/%3E%3Ccircle%20cx%3D%27140%27%20cy%3D%27270%27%20r%3D%2730%27/%3E%3Ccircle%20cx%3D%27360%27%20cy%3D%27270%27%20r%3D%2755%27/%3E%3Ccircle%20cx%3D%27360%27%20cy%3D%27270%27%20r%3D%2730%27/%3E%3C/g%3E%3C/svg%3E") no-repeat right bottom/contain;pointer-events:none;z-index:0}main{position:relative;z-index:1;background:rgba(255,255,255,.9);border-radius:14px;margin-top:20px;margin-bottom:20px;box-shadow:0 0 0 1px rgba(30,60,90,.08)}img{display:block;width:100%;max-width:100%;height:auto;margin:14px auto 4px;border:1px solid var(--line);border-radius:10px;background:#fff}p>em:only-child{display:block;text-align:center;color:var(--muted);font-size:14px;font-style:normal}@media print{body{background:#fff}body::before{display:none}main{background:#fff;box-shadow:none;margin:0}}</style></head><body><main><nav><a href="../index.html">← หน้ารวมคอร์ส</a></nav><h1>การติดตั้งเครื่องมือสำหรับคอร์ส C</h1>
+<h2>สิ่งที่ตรวจพบในเครื่องนี้ (28 พ.ย. 2026)</h2>
+<table>
+<thead>
+<tr>
+<th>เครื่องมือ</th>
+<th>สถานะ</th>
+<th>ความหมาย</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>dotnet.exe</code></td>
+<td>มีอยู่ แต่ <code>dotnet --list-sdks</code> <strong>ว่างเปล่า</strong></td>
+<td>มีแค่ <strong>Runtime</strong> (.NET 8) ซึ่ง <em>รัน</em> โปรแกรมได้ แต่ <em>สร้าง/คอมไพล์</em> โปรแกรมไม่ได้</td>
+</tr>
+<tr>
+<td>VS Code</td>
+<td>1.148.0 ติดตั้งแล้ว</td>
+<td>ใช้เป็นตัวแก้โค้ดได้เลย</td>
+</tr>
+<tr>
+<td>ส่วนขยาย C# ใน VS Code</td>
+<td>ยังไม่มี (มีแค่ <code>vscode-dotnet-runtime</code>)</td>
+<td>ต้องติดตั้ง <strong>C# Dev Kit</strong></td>
+</tr>
+<tr>
+<td>Visual Studio Community 2019</td>
+<td>ติดตั้งอยู่</td>
+<td>เก่าเกินไป รองรับ .NET สมัยใหม่ไม่ได้ ไม่ใช้ในคอร์สนี้</td>
+</tr>
+</tbody>
+</table>
+<h2>ชุดเครื่องมือที่แนะนำ: .NET 10 SDK + VS Code + C# Dev Kit</h2>
+<p><strong>ทำไมเลือกชุดนี้</strong></p>
+<ol>
+<li><strong>.NET 10 เป็นรุ่น LTS (Long Term Support)</strong> ได้รับการดูแลถึง พ.ย. 2028
+   ส่วน .NET 8 และ .NET 9 หมดระยะดูแลในเดือน พ.ย. 2026 นี้พอดี และ .NET 11 เป็นรุ่น STS ที่มีอายุสั้นกว่า
+   สำหรับการเรียน เราจึงเลือกรุ่นที่อยู่ได้นานที่สุด</li>
+<li><strong>VS Code มีอยู่แล้วและเบา</strong> ส่วน Visual Studio 2026 ต้องโหลดหลาย GB</li>
+<li><strong>ได้เห็นการทำงานจริง</strong> เพราะเราจะใช้คำสั่ง <code>dotnet new</code>, <code>dotnet build</code> และ <code>dotnet run</code> ในเทอร์มินัล
+   จึงเห็นว่าเบื้องหลังปุ่ม "Run" ทำอะไรบ้าง ซึ่ง IDE ใหญ่ ๆ มักซ่อนส่วนนี้ไว้
+   คล้ายกับ Arduino IDE ที่ปุ่ม Verify/Upload เรียกคอมไพเลอร์ให้เราอยู่เบื้องหลัง</li>
+<li><strong>C# Dev Kit ฟรีสำหรับบุคคลและการเรียน</strong> ช่วยเติมโค้ดอัตโนมัติ (IntelliSense) ขีดเส้นใต้จุดที่ผิด และ debug ได้</li>
+</ol>
+<h2>ขั้นตอนติดตั้ง (คุณเป็นคนทำเอง)</h2>
+<p>เปิด PowerShell หรือ Terminal แล้วรันทีละคำสั่ง</p>
+<p><strong>1) ติดตั้ง .NET 10 SDK</strong></p>
+<pre><code class="language-powershell">winget install --id Microsoft.DotNet.SDK.10 -e
+</code></pre>
+<p><strong>2) ติดตั้งส่วนขยาย C# Dev Kit ใน VS Code</strong> (คำสั่งนี้ติดตั้งส่วนขยาย C# ตัวหลักมาให้ด้วย)</p>
+<pre><code class="language-powershell">code --install-extension ms-dotnettools.csdevkit
+</code></pre>
+<p><strong>3) ปิดแล้วเปิดเทอร์มินัลใหม่</strong> เพื่อให้เทอร์มินัลรู้จัก PATH ใหม่ จากนั้นตรวจสอบ</p>
+<pre><code class="language-powershell">dotnet --list-sdks
+</code></pre>
+<p>ควรเห็นบรรทัดที่ขึ้นต้นด้วย <code>10.0.</code> เช่น <code>10.0.404 [C:\Program Files\dotnet\sdk]</code></p>
+<pre><code class="language-powershell">dotnet --info
+</code></pre>
+<h2>ถ้ามีปัญหา</h2>
+<ul>
+<li><strong><code>winget</code> ถามเรื่องยอมรับเงื่อนไข</strong>: พิมพ์ <code>Y</code> แล้วกด Enter</li>
+<li><strong><code>dotnet --list-sdks</code> ยังว่าง</strong>: ปิดเทอร์มินัลทุกหน้าต่าง รวมถึง VS Code แล้วเปิดใหม่ ถ้ายังว่างอีก ให้รีสตาร์ทเครื่อง</li>
+<li><strong>ไม่อยากใช้ winget</strong>: ดาวน์โหลดตัวติดตั้ง "SDK 10.0 – Windows x64" จาก https://dotnet.microsoft.com/download แทน</li>
+</ul></main></body></html>

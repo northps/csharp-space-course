@@ -33,7 +33,13 @@ jobs:
         run: node tools/build-site.js
 
       - name: Build in-browser C# compiler (WebAssembly)
-        run: dotnet publish space-escape/SpaceEscape.Compiler -c Release -o space-escape/build/compiler
+        run: |
+          set -o pipefail
+          ls "$(dirname "$(which dotnet)")/packs/Microsoft.NETCore.App.Ref" || true
+          if ! dotnet publish space-escape/SpaceEscape.Compiler -c Release -o space-escape/build/compiler 2>&1 | tee publish.log; then
+            tail -n 25 publish.log | while IFS= read -r line; do echo "::error::$line"; done
+            exit 1
+          fi
 
       - name: Assemble site
         run: |

@@ -1,0 +1,143 @@
+<!doctype html><html lang="th"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>เฉลยแบบฝึกหัด บทที่ 1</title><style>
+:root{--ink:#1b2430;--muted:#5d6977;--line:#d6dce3;--soft:#f3f5f8;--accent:#c98a00;--link:#1f5fa8}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.7 "Sarabun","Leelawadee UI","Tahoma",sans-serif}
+main{max-width:860px;margin:0 auto;padding:24px 20px 60px}
+nav{font-size:14px;margin-bottom:18px;color:var(--muted)}
+nav a{color:var(--link);text-decoration:none}
+h1{font-size:28px;line-height:1.3;margin:0 0 16px;border-bottom:3px solid var(--accent);padding-bottom:8px}
+h2{font-size:22px;margin:32px 0 10px;border-bottom:1px solid var(--line);padding-bottom:4px}
+h3{font-size:18px;margin:24px 0 8px}
+a{color:var(--link)}
+table{border-collapse:collapse;width:100%;margin:12px 0;font-size:15px}
+th,td{border:1px solid var(--line);padding:6px 10px;text-align:left;vertical-align:top}
+th{background:var(--soft)}
+code{font-family:Consolas,"Courier New",monospace;font-size:.92em;background:var(--soft);padding:1px 5px;border-radius:4px}
+pre{background:#f6f8fa;border:1px solid var(--line);border-radius:6px;padding:12px 14px;overflow-x:auto;line-height:1.5}
+pre code{background:none;padding:0;font-size:14px}
+blockquote{margin:12px 0;padding:8px 14px;border-left:4px solid var(--accent);background:#fff8e6}
+blockquote p{margin:4px 0}
+li{margin:3px 0}
+.box{font-size:1.15em;margin-right:4px}
+ul.files{list-style:none;padding:0}
+@media print{nav{display:none}main{padding:0}pre,table,blockquote{break-inside:avoid}h2,h3{break-after:avoid}a{color:inherit;text-decoration:none}}
+body{background:#f6f8fb url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27240%27%20height%3D%27240%27%20viewBox%3D%270%200%20240%20240%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%231f5fa8%27%20stroke-opacity%3D%27.075%27%20stroke-width%3D%272%27%20stroke-linecap%3D%27round%27%3E%3Cpath%20d%3D%27M0%2040H60L80%2060V120H140%27/%3E%3Cpath%20d%3D%27M240%20170H180L160%20150V90H120%27/%3E%3Cpath%20d%3D%27M40%20240V190L60%20170H100%27/%3E%3Cpath%20d%3D%27M120%200V30L140%2050H210V80%27/%3E%3Cpath%20d%3D%27M0%20200H20L40%20180V140%27/%3E%3Cpath%20d%3D%27M200%20240V210L220%20190H240%27/%3E%3C/g%3E%3Cg%20fill%3D%27%231f5fa8%27%20fill-opacity%3D%27.09%27%3E%3Ccircle%20cx%3D%27140%27%20cy%3D%27120%27%20r%3D%274%27/%3E%3Ccircle%20cx%3D%27120%27%20cy%3D%2790%27%20r%3D%274%27/%3E%3Ccircle%20cx%3D%27100%27%20cy%3D%27170%27%20r%3D%274%27/%3E%3Ccircle%20cx%3D%27210%27%20cy%3D%2780%27%20r%3D%274%27/%3E%3Ccircle%20cx%3D%2740%27%20cy%3D%27140%27%20r%3D%274%27/%3E%3C/g%3E%3Crect%20x%3D%27176%27%20y%3D%27112%27%20width%3D%2740%27%20height%3D%2726%27%20rx%3D%273%27%20fill%3D%27none%27%20stroke%3D%27%23c98a00%27%20stroke-opacity%3D%27.1%27%20stroke-width%3D%272%27/%3E%3Cg%20stroke%3D%27%23c98a00%27%20stroke-opacity%3D%27.1%27%20stroke-width%3D%272%27%3E%3Cpath%20d%3D%27M184%20112v-6M196%20112v-6M208%20112v-6M184%20138v6M196%20138v6M208%20138v6%27/%3E%3C/g%3E%3C/svg%3E") repeat}body::before{content:'';position:fixed;right:-40px;bottom:-30px;width:520px;height:340px;max-width:70vw;background:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A//www.w3.org/2000/svg%27%20width%3D%27520%27%20height%3D%27340%27%20viewBox%3D%270%200%20520%20340%27%3E%3Cg%20fill%3D%27none%27%20stroke%3D%27%230E7C86%27%20stroke-opacity%3D%27.10%27%20stroke-width%3D%276%27%20stroke-linejoin%3D%27round%27%20stroke-linecap%3D%27round%27%3E%3Cpath%20d%3D%27M60%20200H430a26%2014%200%200%201%200%2014H60z%27/%3E%3Cpath%20d%3D%27M80%20140H410a22%2012%200%200%201%200%2012H80z%27/%3E%3Cpath%20d%3D%27M100%20152v48M250%20152v48M390%20152v48%27/%3E%3Crect%20x%3D%27110%27%20y%3D%27100%27%20width%3D%2790%27%20height%3D%2740%27%20rx%3D%276%27/%3E%3Crect%20x%3D%27215%27%20y%3D%27112%27%20width%3D%27120%27%20height%3D%2728%27%20rx%3D%274%27/%3E%3Crect%20x%3D%27350%27%20y%3D%2786%27%20width%3D%2734%27%20height%3D%2754%27%20rx%3D%274%27/%3E%3Crect%20x%3D%27384%27%20y%3D%2740%27%20width%3D%2714%27%20height%3D%2760%27%20rx%3D%273%27/%3E%3Cpath%20d%3D%27M262%20112V20%27/%3E%3Cpath%20d%3D%27M436%20214v40%27/%3E%3Ccircle%20cx%3D%27140%27%20cy%3D%27270%27%20r%3D%2755%27/%3E%3Ccircle%20cx%3D%27140%27%20cy%3D%27270%27%20r%3D%2730%27/%3E%3Ccircle%20cx%3D%27360%27%20cy%3D%27270%27%20r%3D%2755%27/%3E%3Ccircle%20cx%3D%27360%27%20cy%3D%27270%27%20r%3D%2730%27/%3E%3C/g%3E%3C/svg%3E") no-repeat right bottom/contain;pointer-events:none;z-index:0}main{position:relative;z-index:1;background:rgba(255,255,255,.9);border-radius:14px;margin-top:20px;margin-bottom:20px;box-shadow:0 0 0 1px rgba(30,60,90,.08)}img{display:block;width:100%;max-width:100%;height:auto;margin:14px auto 4px;border:1px solid var(--line);border-radius:10px;background:#fff}p>em:only-child{display:block;text-align:center;color:var(--muted);font-size:14px;font-style:normal}@media print{body{background:#fff}body::before{display:none}main{background:#fff;box-shadow:none;margin:0}}</style></head><body><main><nav><a href="../../index.html">← หน้ารวมคอร์ส</a></nav><h1>เฉลยแบบฝึกหัด บทที่ 1</h1>
+<blockquote>
+<p>ลองทำเองก่อนนะ! คำตอบของคุณไม่จำเป็นต้องเหมือนเฉลยทุกตัวอักษร ขอแค่ผลลัพธ์ถูกและเข้าใจว่าทำไมก็พอ</p>
+</blockquote>
+<hr />
+<h2>ข้อ 1: แนะนำตัว</h2>
+<pre><code class="language-csharp">Console.OutputEncoding = System.Text.Encoding.UTF8;   // ให้แสดงภาษาไทยได้
+
+Console.WriteLine(&quot;ชื่อ: สมชาย&quot;);
+Console.WriteLine(&quot;ชอบ: เล่น Arduino&quot;);
+Console.WriteLine(&quot;อยากเรียน C# เพราะอยากเขียนโปรแกรมบนคอมที่คุยกับบอร์ดได้&quot;);
+</code></pre>
+<p><strong>ประเด็น:</strong> <code>WriteLine</code> แต่ละครั้งขึ้นบรรทัดใหม่ให้เอง และบรรทัดแรกต้องอยู่ <em>ก่อน</em> การแสดงภาษาไทยทุกครั้ง</p>
+<hr />
+<h2>ข้อ 2: Write กับ WriteLine</h2>
+<pre><code class="language-csharp">Console.Write(&quot;1 &quot;);
+Console.Write(&quot;2 &quot;);
+Console.WriteLine(&quot;3&quot;);
+Console.WriteLine(&quot;4&quot;);
+</code></pre>
+<p>หรือ</p>
+<pre><code class="language-csharp">Console.Write(&quot;1 &quot;);
+Console.Write(&quot;2 &quot;);
+Console.Write(&quot;3&quot;);
+Console.WriteLine();      // WriteLine ที่ไม่มีอาร์กิวเมนต์ = ขึ้นบรรทัดใหม่อย่างเดียว
+Console.WriteLine(&quot;4&quot;);
+</code></pre>
+<p><strong>ประเด็น:</strong> ช่องว่างระหว่างตัวเลขต้องใส่เองในข้อความ เพราะ <code>Write</code> ไม่เติมอะไรให้เลย</p>
+<hr />
+<h2>ข้อ 3: กล่อง ASCII</h2>
+<p>แบบหลายบรรทัด:</p>
+<pre><code class="language-csharp">Console.WriteLine(&quot;+--------+&quot;);
+Console.WriteLine(&quot;|   C#   |&quot;);
+Console.WriteLine(&quot;+--------+&quot;);
+</code></pre>
+<p>แบบ <code>WriteLine</code> ครั้งเดียว:</p>
+<pre><code class="language-csharp">Console.WriteLine(&quot;+--------+\n|   C#   |\n+--------+&quot;);
+</code></pre>
+<p><strong>ประเด็น:</strong> <code>\n</code> คือ "ขึ้นบรรทัดใหม่" ที่ฝังอยู่ในข้อความ</p>
+<hr />
+<h2>ข้อ 4: escape sequence</h2>
+<pre><code class="language-csharp">Console.OutputEncoding = System.Text.Encoding.UTF8;
+
+Console.WriteLine(&quot;ไฟล์อยู่ที่ \&quot;C:\\programming_course\\c#-course\&quot;&quot;);
+Console.WriteLine(&quot;ชื่อ\tอายุ&quot;);
+</code></pre>
+<p><strong>ประเด็น:</strong>
+- <code>"</code> ข้างในข้อความต้องเขียนเป็น <code>\"</code> ไม่อย่างนั้นคอมไพเลอร์จะคิดว่าข้อความจบตรงนั้น
+- <code>\</code> หนึ่งตัวต้องเขียนเป็น <code>\\</code> เพราะ <code>\</code> เดี่ยว ๆ คือจุดเริ่มของ escape sequence
+  ถ้าเขียน <code>"C:\programming"</code> คอมไพเลอร์จะอ่าน <code>\p</code> แล้วฟ้อง <code>error CS1009: Unrecognized escape sequence</code>
+- (แถม) C# มี <strong>verbatim string</strong> ที่ขึ้นต้นด้วย <code>@</code> ซึ่งไม่ตีความ <code>\</code> เหมาะกับ path:
+  <code>@"C:\programming_course\c#-course"</code> ถ้าจะใส่ <code>"</code> ใน verbatim string ให้เขียนเป็น <code>""</code> (เครื่องหมายคำพูดสองตัว)</p>
+<hr />
+<h2>ข้อ 5: ทำให้พังโดยตั้งใจ</h2>
+<p>ตำแหน่งบรรทัดและตัวอักษรขึ้นกับโค้ดของคุณ แต่รหัส error ควรเป็นประมาณนี้</p>
+<table>
+<thead>
+<tr>
+<th>สิ่งที่ทำ</th>
+<th>error ที่ได้</th>
+<th>ความหมาย</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>ลบ <code>;</code></td>
+<td><code>CS1002: ; expected</code></td>
+<td>คาดว่าจะเจอ <code>;</code></td>
+</tr>
+<tr>
+<td><code>console</code></td>
+<td><code>CS0103: The name 'console' does not exist in the current context</code></td>
+<td>ไม่รู้จักชื่อนี้ (เพราะ case-sensitive)</td>
+</tr>
+<tr>
+<td>ลบ <code>"</code> ตัวปิด</td>
+<td><code>CS1010: Newline in constant</code> (มักตามมาด้วย <code>CS1026: ) expected</code>, <code>CS1002</code>)</td>
+<td>ข้อความไม่ได้ปิดก่อนจบบรรทัด</td>
+</tr>
+<tr>
+<td><code>Writeline</code></td>
+<td><code>CS0117: 'Console' does not contain a definition for 'Writeline'</code></td>
+<td>คลาส Console ไม่มีเมธอดชื่อนี้</td>
+</tr>
+</tbody>
+</table>
+<p><strong>ประเด็น:</strong>
+- ในกรณีที่ลบ <code>"</code> จะเห็น error หลายตัวจากความผิดพลาดเดียว แก้ตัวแรกตัวเดียว ตัวอื่นก็หายตาม
+- ตอนพิมพ์ใน VS Code ที่มี C# Dev Kit จะเห็น <strong>เส้นหยักสีแดง</strong> ทันทีโดยไม่ต้องรัน เพราะ VS Code เรียกคอมไพเลอร์ Roslyn ตัวเดียวกันอยู่เบื้องหลังตลอดเวลา</p>
+<hr />
+<h2>ข้อ 6: ส่องเบื้องหลัง</h2>
+<ol>
+<li>ในโฟลเดอร์ <code>bin\Debug\net10.0</code> จะเจอไฟล์ประมาณนี้<ul>
+<li><code>my-hello.dll</code> คือโปรแกรมของเราในรูป <strong>IL</strong></li>
+<li><code>my-hello.exe</code> คือ <strong>apphost</strong> ตัวเปิดเล็ก ๆ สำหรับ Windows ที่ไปหา .NET Runtime แล้วสั่งรัน <code>.dll</code></li>
+<li><code>my-hello.pdb</code> เก็บข้อมูลสำหรับ debug ว่า IL ตรงไหนมาจากบรรทัดไหนของ <code>.cs</code></li>
+<li><code>my-hello.runtimeconfig.json</code> บอกว่าโปรแกรมนี้ต้องใช้ .NET Runtime รุ่นไหน</li>
+<li><code>my-hello.deps.json</code> เป็นรายการไลบรารีที่โปรแกรมพึ่งพา</li>
+</ul>
+</li>
+<li><code>dotnet bin\Debug\net10.0\my-hello.dll</code> รันได้และได้ผลเหมือน <code>dotnet run</code></li>
+<li><code>my-hello.exe</code> ก็รันได้ (ถ้าดับเบิลคลิก หน้าต่างอาจปิดเร็วมากจนมองไม่ทัน เพราะโปรแกรมจบทันที จึงควรรันจากเทอร์มินัล)</li>
+<li><strong>ได้ผลแบบเดิม</strong> เพราะ <code>.dll</code> เป็นผลจากการคอมไพล์ <em>ครั้งล่าสุด</em> การแก้ <code>.cs</code> ไม่ได้เปลี่ยน <code>.dll</code> จนกว่าจะ build ใหม่
+   ส่วน <code>dotnet run</code> จะ build ให้ก่อนทุกครั้ง จึงเห็นผลใหม่เสมอ
+   (เหมือน Arduino: แก้ sketch แล้วต้องกด Upload ใหม่ ไม่อย่างนั้นบอร์ดก็รันโค้ดเก่า)</li>
+</ol>
+<hr />
+<h2>ข้อ 7: คำถามความเข้าใจ</h2>
+<p><strong>1. IL ต่างจาก machine code อย่างไร และทำไมไม่คอมไพล์ตรง ๆ</strong>
+machine code ผูกกับ CPU ตระกูลเดียว ส่วน IL เป็นภาษากลางที่ไม่ผูกกับ CPU ใดเลย
+ตอนรัน CLR จะใช้ JIT แปลง IL เป็น machine code ของเครื่องนั้น
+ข้อดีคือ <code>.dll</code> ไฟล์เดียวรันได้หลายระบบปฏิบัติการและหลาย CPU, CLR ตรวจความปลอดภัยและจัดการหน่วยความจำ (GC) ให้ได้ และ JIT ปรับแต่งให้เข้ากับ CPU จริงได้
+ส่วน Arduino มีทรัพยากรน้อยมาก (RAM 2 KB บน Uno) จึงต้องคอมไพล์ตรงเป็น machine code ล่วงหน้า ไม่มีที่ให้ runtime อยู่</p>
+<p><strong>2. เพื่อนมีแค่ Runtime</strong>
+- <strong>รันได้</strong> ถ้า Runtime รุ่นตรงกัน (ในที่นี้คือ .NET 10) เพราะ Runtime มี CLR + JIT สำหรับรัน IL อยู่แล้ว
+- <strong>build ใหม่ไม่ได้</strong> เพราะคอมไพเลอร์ Roslyn และคำสั่ง <code>dotnet build</code> อยู่ใน <strong>SDK</strong> เท่านั้น</p>
+<p><strong>3. <code>Console</code> เป็นส่วนของภาษาไหม</strong>
+ไม่ใช่ ภาษา C# มีแค่ไวยากรณ์ (เช่น <code>;</code>, <code>class</code>, <code>if</code>) กับคำสงวนต่าง ๆ
+ส่วน <code>Console</code> เป็นคลาสใน <strong>BCL (Base Class Library)</strong> ของ .NET อยู่ใน namespace <code>System</code>
+เทียบกับ Arduino ได้ว่า <code>Serial</code> ก็มาจากไลบรารี Arduino core ไม่ได้มาจากภาษา C++</p></main></body></html>

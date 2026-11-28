@@ -27,7 +27,8 @@
     ฝังไว้ใน .dll ของเราเพราะในเบราว์เซอร์ไม่มีดิสก์ให้อ่าน
   -->
   <PropertyGroup>
-    <RefPackDir>$(NetCoreTargetingPackRoot)\Microsoft.NETCore.App.Ref\$(BundledNETCoreAppPackageVersion)\ref\net10.0\</RefPackDir>
+    <!-- ใช้ / เพื่อให้ build ได้ทั้งบน Windows และ Linux (GitHub Actions) -->
+    <RefPackDir>$(NetCoreTargetingPackRoot)/Microsoft.NETCore.App.Ref/$(BundledNETCoreAppPackageVersion)/ref/net10.0/</RefPackDir>
   </PropertyGroup>
   <ItemGroup>
     <EmbeddedResource Include="$(RefPackDir)System.Runtime.dll;$(RefPackDir)System.Console.dll;$(RefPackDir)System.Collections.dll;$(RefPackDir)System.Collections.Concurrent.dll;$(RefPackDir)System.Linq.dll;$(RefPackDir)System.Threading.dll;$(RefPackDir)System.Memory.dll;$(RefPackDir)System.Text.RegularExpressions.dll;$(RefPackDir)System.Runtime.Extensions.dll;$(RefPackDir)System.Threading.Tasks.dll;$(RefPackDir)System.IO.dll;$(RefPackDir)System.Text.Encoding.Extensions.dll" LogicalName="ref/%(Filename)%(Extension)" />
