@@ -5,3 +5,8 @@ _site/
 .claude/
 .vs/
 *.user
+
+# HTML files generated separately from the .md files (course.html is the real website)
+README.html
+SETUP.html
+SOLUTIONS.html
