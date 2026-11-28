@@ -1,0 +1,28 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>compiler test</title>
+<pre id="log">loading…</pre>
+<script type="module">
+import { Compiler } from "./js/compiler.js";
+const log = (s) => (document.getElementById("log").textContent += "\n" + s);
+const c = new Compiler((s, m) => log("status: " + s + (m ? " " + m : "")));
+window.results = [];
+const t0 = performance.now();
+await c.readyPromise;
+log("ready after " + Math.round(performance.now() - t0) + " ms");
+const cases = [
+  ['Console.OutputEncoding = System.Text.Encoding.UTF8;\nConsole.WriteLine("สวัสดี");\nConsole.Write("A");Console.WriteLine("B");', ""],
+  ['Console.WriteLine("missing semicolon")', ""],
+  ['console.WriteLine("x");', ""],
+  ['var n = Console.ReadLine();\nConsole.WriteLine("hi " + n);', "Pong"],
+  ['int[] a = new int[2];\nConsole.WriteLine(a[5]);', ""],
+  ['while (true) { }', ""],
+  ['Console.WriteLine("after timeout");', ""],
+];
+for (const [code, stdin] of cases) {
+  const r = await c.compile(code, stdin);
+  window.results.push(r);
+  log(JSON.stringify(r));
+}
+log("DONE");
+</script>

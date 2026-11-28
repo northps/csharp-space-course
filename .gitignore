@@ -1,0 +1,7 @@
+bin/
+obj/
+space-escape/build/
+_site/
+.claude/
+.vs/
+*.user

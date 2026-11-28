@@ -1,0 +1,60 @@
+# สร้างเว็บคอร์ส + เกม แล้วขึ้น GitHub Pages ทุกครั้งที่ push เข้า main
+name: Deploy to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+
+      - name: Build course website (course.html)
+        run: node tools/build-site.js
+
+      - name: Build in-browser C# compiler (WebAssembly)
+        run: dotnet publish space-escape/SpaceEscape.Compiler -c Release -o space-escape/build/compiler
+
+      - name: Assemble site
+        run: |
+          mkdir -p _site/space-escape
+          cp course.html _site/course.html
+          cp course.html _site/index.html
+          cp -r space-escape/web/. _site/space-escape/
+          rm -f _site/space-escape/dev-compiler-test.html
+          cp -r space-escape/build/compiler/wwwroot/_framework _site/space-escape/_framework
+          touch _site/.nojekyll
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

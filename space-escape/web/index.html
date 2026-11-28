@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NORTHSTAR-7 หนีออกจากยาน</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@500;700&family=IBM+Plex+Sans+Thai:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="css/game.css">
+<script type="importmap">
+{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }
+</script>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+</head>
+<body>
+<canvas id="scene"></canvas>
+
+<!-- ล็อบบี้ -->
+<section id="lobby">
+  <div class="lobby-card">
+    <p class="eyebrow">NORTHSTAR-7 · ห้องเรียน C#</p>
+    <h1>หนีออกจากยาน</h1>
+    <p class="lead">ยานสำรวจชนอุกกาบาต ระบบพังทั้งลำ ทางเดียวที่จะสั่งยานได้คือ <b>เขียนโปรแกรม C#</b> ช่วยกันสองคนกู้ระบบทีละห้องจนออกไปได้</p>
+    <form id="lobby-form">
+      <label for="name">ชื่อนักบินอวกาศ</label>
+      <input id="name" maxlength="16" autocomplete="nickname" placeholder="เช่น ต้นกล้า">
+      <label for="level">ด่าน</label>
+      <select id="level"></select>
+      <div class="lobby-actions">
+        <div class="lobby-box">
+          <h2>เล่นสองคน</h2>
+          <button id="btn-host" type="button" class="primary">สร้างห้อง</button>
+          <div class="join-row">
+            <input id="join-code" maxlength="5" placeholder="รหัสห้อง" aria-label="รหัสห้อง 5 ตัว" autocomplete="off">
+            <button id="btn-join" type="button">เข้าห้องเพื่อน</button>
+          </div>
+        </div>
+        <div class="lobby-box">
+          <h2>ฝึกคนเดียว</h2>
+          <button id="btn-solo" type="button">เล่นคนเดียว</button>
+        </div>
+      </div>
+      <p id="lobby-status" class="muted" aria-live="polite"></p>
+      <p id="lobby-error" class="error" aria-live="assertive"></p>
+    </form>
+    <p class="controls"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> เดิน · คลิกจอแล้วขยับเมาส์เพื่อมอง · <kbd>E</kbd> ใช้เทอร์มินัล · <kbd>Esc</kbd> ปล่อยเมาส์/ปิดหน้าต่างโค้ด</p>
+    <p id="compiler-status" class="compiler-status" data-state="loading">กำลังโหลดคอมไพเลอร์ C#…</p>
+  </div>
+</section>
+
+<!-- HUD ระหว่างเล่น -->
+<section id="hud" hidden>
+  <div id="level-title" class="hud-title"></div>
+  <div id="objectives"></div>
+  <div id="room" class="room" hidden></div>
+  <div class="crosshair"></div>
+  <div id="prompt" class="prompt" hidden></div>
+  <div id="subtitle" class="subtitle" hidden aria-live="polite"></div>
+  <div id="toasts"></div>
+  <div id="flash"></div>
+</section>
+
+<!-- หน้าต่างเขียนโค้ด -->
+<section id="editor" hidden aria-label="เทอร์มินัล">
+  <div class="ed-window">
+    <header class="ed-head">
+      <h2 id="ed-title"></h2>
+      <span id="ed-status" class="pill todo">ยังไม่ผ่าน</span>
+      <span id="ed-partner" class="partner" hidden></span>
+      <button id="ed-close" type="button" class="ghost" aria-label="ปิด">ปิด (Esc)</button>
+    </header>
+    <div class="ed-body">
+      <aside class="ed-brief">
+        <div id="ed-brief"></div>
+        <ol id="ed-hints" class="hints"></ol>
+        <button id="ed-hint" type="button" class="ghost small">ขอคำใบ้</button>
+        <p><a id="ed-lesson" target="_blank" rel="noopener">เปิดบทเรียนทบทวน ↗</a></p>
+      </aside>
+      <div class="ed-main">
+        <div class="ed-code-wrap">
+          <pre id="ed-gutter" aria-hidden="true">1</pre>
+          <textarea id="ed-code" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="โค้ด C#"></textarea>
+        </div>
+        <div class="ed-toolbar">
+          <span class="file">Program.cs</span>
+          <button id="ed-reset" type="button" class="ghost small">เริ่มโค้ดใหม่</button>
+          <button id="ed-run" type="button" class="primary" disabled>กำลังโหลดคอมไพเลอร์…</button>
+        </div>
+        <div id="ed-out" class="ed-out" aria-live="polite"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- จบด่าน -->
+<section id="complete" class="modal" hidden>
+  <div class="modal-card">
+    <p class="eyebrow">ภารกิจสำเร็จ</p>
+    <h2 id="complete-title">ผ่านด่านแล้ว!</h2>
+    <p>ด่านถัดไปจะเปิดเมื่อเรียนบทเรียนถัดไปจบ กลับไปทำแบบฝึกหัดในคอร์สต่อได้เลย</p>
+    <div class="row">
+      <a class="button primary" href="../course.html">กลับไปที่คอร์ส</a>
+      <button id="complete-stay" type="button">เดินเล่นในยานต่อ</button>
+    </div>
+  </div>
+</section>
+
+<script type="module" src="js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,350 @@
+<title>คอร์ส C# จากศูนย์</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anuphan:wght@500;700&family=IBM+Plex+Sans+Thai:wght@400;600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: workbook — a fixed lesson index on the left, one readable column of lesson text on the right; stacks on phones. */
+:root {
+  --bg: #f4f6f8;
+  --surface: #ffffff;
+  --fg: #17202b;
+  --muted: #586473;
+  --line: #dce2e9;
+  --accent: #0d6b6b;
+  --accent-soft: #e0efee;
+  --warn-soft: #fbf3e2;
+  --warn-line: #d9a640;
+  --code-bg: #121a24;
+  --code-fg: #dce5ee;
+  --code-line: #26323f;
+  --hl-kw: #82b6ff;
+  --hl-str: #b5d98a;
+  --hl-com: #7d8a99;
+  --hl-num: #f2b36b;
+  --hl-type: #63d3c6;
+  --font-display: "Anuphan", "Leelawadee UI", Tahoma, sans-serif;
+  --font-body: "IBM Plex Sans Thai", "Leelawadee UI", Tahoma, sans-serif;
+  --font-mono: "JetBrains Mono", Consolas, "Courier New", monospace;
+  --step--1: 0.875rem;
+  --step-0: 1.0625rem;
+  --step-1: 1.25rem;
+  --step-2: 1.6rem;
+  --step-3: 2.2rem;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0d1217; --surface: #131a21; --fg: #e3e9ef; --muted: #94a1af; --line: #253140;
+    --accent: #4fc3b8; --accent-soft: #16302e; --warn-soft: #2b2416; --warn-line: #b38735;
+    --code-bg: #0a0f14; --code-line: #1f2a36;
+    color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0d1217; --surface: #131a21; --fg: #e3e9ef; --muted: #94a1af; --line: #253140;
+  --accent: #4fc3b8; --accent-soft: #16302e; --warn-soft: #2b2416; --warn-line: #b38735;
+  --code-bg: #0a0f14; --code-line: #1f2a36;
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--fg);
+  font-family: var(--font-body); font-size: var(--step-0); line-height: 1.75;
+  margin: 0;
+}
+a { color: var(--accent); text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+
+.shell {
+  display: grid; grid-template-columns: 17.5rem minmax(0, 1fr); gap: 2.5rem;
+  max-width: 78rem; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 2rem 4rem;
+}
+
+/* ---- sidebar ---- */
+.side { position: sticky; top: calc(env(safe-area-inset-top, 0px) + 1.5rem); align-self: start; max-height: calc(100vh - 3rem); overflow-y: auto; }
+.brand { display: flex; align-items: baseline; gap: .6rem; text-decoration: none; color: var(--fg); margin-bottom: 1.25rem; }
+.brand-mark {
+  font-family: var(--font-mono); font-weight: 600; font-size: 1.05rem;
+  background: var(--fg); color: var(--bg); padding: .1rem .45rem; border-radius: 4px;
+}
+.brand-name { font-family: var(--font-display); font-weight: 700; font-size: var(--step-1); line-height: 1.3; }
+.side-group { font-size: var(--step--1); color: var(--muted); letter-spacing: .06em; text-transform: uppercase; margin: 1.25rem 0 .4rem; }
+.nav { list-style: none; margin: 0; padding: 0; display: grid; gap: 1px; }
+.nav a, .nav span.locked {
+  display: grid; grid-template-columns: 2rem 1fr; align-items: baseline;
+  padding: .32rem .55rem; border-radius: 6px; text-decoration: none; color: var(--fg);
+  font-size: .95rem; line-height: 1.45;
+}
+.nav .num { font-family: var(--font-mono); font-size: .8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.nav a:hover { background: var(--accent-soft); }
+.nav a[aria-current="page"] { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.nav a[aria-current="page"] .num { color: var(--accent); }
+.nav span.locked { color: var(--muted); opacity: .7; }
+.subnav { list-style: none; margin: .1rem 0 .4rem 2.55rem; padding: 0; display: grid; gap: 1px; }
+.subnav a { display: block; padding: .15rem .5rem; border-radius: 5px; font-size: .88rem; color: var(--muted); text-decoration: none; }
+.subnav a:hover { color: var(--fg); }
+.subnav a[aria-current="page"] { color: var(--accent); font-weight: 600; }
+
+/* ---- content ---- */
+main { min-width: 0; }
+.page { max-width: 46rem; }
+.eyebrow { font-family: var(--font-mono); font-size: var(--step--1); color: var(--accent); letter-spacing: .04em; margin: 0 0 .25rem; }
+.tabs { display: flex; flex-wrap: wrap; gap: .4rem; margin: 0 0 2rem; }
+.tabs a {
+  font-size: var(--step--1); text-decoration: none; color: var(--muted);
+  border: 1px solid var(--line); border-radius: 999px; padding: .2rem .85rem; background: var(--surface);
+}
+.tabs a[aria-current="page"] { color: var(--surface); background: var(--accent); border-color: var(--accent); }
+
+.doc h1, .doc h2, .doc h3 { font-family: var(--font-display); line-height: 1.35; text-wrap: balance; }
+.doc h1 { font-size: var(--step-3); margin: 0 0 1.25rem; }
+.doc h2 { font-size: var(--step-2); margin: 3rem 0 1rem; padding-top: 1.25rem; border-top: 1px solid var(--line); }
+.doc h1 + h2, .doc hr + h2 { border-top: 0; padding-top: 0; }
+.doc h3 { font-size: var(--step-1); margin: 2rem 0 .6rem; }
+.doc p, .doc li { max-width: 68ch; }
+.doc hr { border: 0; margin: 2.5rem 0 0; }
+.doc ul, .doc ol { padding-left: 1.4rem; }
+.doc li + li { margin-top: .2rem; }
+.doc strong { font-weight: 600; }
+.doc blockquote {
+  margin: 1.5rem 0; padding: .9rem 1.2rem; background: var(--accent-soft);
+  border-radius: 8px; color: var(--fg);
+}
+.doc blockquote p { margin: .3rem 0; }
+.doc blockquote ul { margin: .3rem 0; }
+
+.doc :not(pre) > code {
+  font-family: var(--font-mono); font-size: .86em;
+  background: var(--accent-soft); color: var(--fg); padding: .08em .35em; border-radius: 4px;
+}
+.codebox { position: relative; margin: 1.25rem 0; }
+.codebox pre {
+  margin: 0; padding: 1rem 1.1rem; overflow-x: auto;
+  background: var(--code-bg); color: var(--code-fg); border: 1px solid var(--code-line); border-radius: 8px;
+  font-family: var(--font-mono); font-size: .86rem; line-height: 1.6; tab-size: 8;
+}
+.codebox .lang {
+  position: absolute; top: .45rem; right: .6rem; display: flex; gap: .4rem; align-items: center;
+  font-family: var(--font-mono); font-size: .72rem; color: var(--hl-com);
+}
+.copy {
+  font: inherit; color: var(--code-fg); background: var(--code-line); border: 0; border-radius: 4px;
+  padding: .15rem .5rem; cursor: pointer;
+}
+.copy:hover { filter: brightness(1.3); }
+.hljs-keyword, .hljs-built_in, .hljs-literal { color: var(--hl-kw); }
+.hljs-string, .hljs-attr { color: var(--hl-str); }
+.hljs-comment { color: var(--hl-com); font-style: italic; }
+.hljs-number { color: var(--hl-num); }
+.hljs-title, .hljs-type, .hljs-name, .hljs-tag { color: var(--hl-type); }
+.hljs-variable, .hljs-params { color: var(--code-fg); }
+
+.tablewrap { overflow-x: auto; margin: 1.25rem 0; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.doc table { border-collapse: collapse; width: 100%; font-size: .95rem; line-height: 1.6; }
+.doc th, .doc td { text-align: left; vertical-align: top; padding: .55rem .8rem; border-bottom: 1px solid var(--line); font-size: inherit; }
+.doc tr:last-child td { border-bottom: 0; }
+.doc th { font-weight: 600; background: var(--bg); white-space: nowrap; }
+
+.toc { margin: 0 0 2.5rem; padding: 1rem 1.2rem; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.toc-title { font-size: var(--step--1); color: var(--muted); letter-spacing: .06em; text-transform: uppercase; margin: 0 0 .4rem; }
+.toc ol { list-style: none; margin: 0; padding: 0; columns: 2 16rem; column-gap: 1.5rem; }
+.toc button {
+  font: inherit; font-size: .93rem; color: var(--fg); background: none; border: 0; padding: .12rem 0;
+  cursor: pointer; text-align: left; line-height: 1.5;
+}
+.toc button:hover { color: var(--accent); }
+
+.output-label { font-family: var(--font-display); font-size: var(--step-1); margin: 2.5rem 0 .3rem; }
+.hint { color: var(--muted); font-size: .95rem; }
+.pager { display: flex; justify-content: space-between; gap: 1rem; flex-wrap: wrap; margin-top: 4rem; padding-top: 1.5rem; border-top: 1px solid var(--line); }
+.pager a {
+  display: grid; gap: .1rem; text-decoration: none; padding: .7rem 1rem; border: 1px solid var(--line);
+  border-radius: 8px; background: var(--surface); color: var(--fg); min-width: 0; max-width: 100%;
+}
+.pager a:hover { border-color: var(--accent); }
+.pager small { color: var(--muted); font-size: var(--step--1); }
+.pager .next { margin-left: auto; text-align: right; }
+
+.loading { color: var(--muted); }
+
+@media (max-width: 860px) {
+  .shell { grid-template-columns: minmax(0, 1fr); gap: 1.5rem; padding-block: 1.25rem 3rem; }
+  .side { position: static; max-height: none; overflow: visible; }
+  .side details { border: 1px solid var(--line); border-radius: 8px; background: var(--surface); padding: .5rem .75rem; }
+  .side summary { cursor: pointer; font-weight: 600; }
+  :root { --step-3: 1.8rem; --step-2: 1.4rem; }
+}
+@media (min-width: 861px) {
+  .side summary { display: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth; }
+}
+</style>
+
+<div class="shell">
+  <aside class="side">
+    <a class="brand" href="#home"><span class="brand-mark">C#</span><span class="brand-name">คอร์ส C# จากศูนย์</span></a>
+    <details id="menu" open>
+      <summary>เมนูบทเรียน</summary>
+      <div class="side-group">เริ่มต้น</div>
+      <ul class="nav" id="nav-start"></ul>
+      <div class="side-group">บทเรียน</div>
+      <ul class="nav" id="nav-lessons"></ul>
+    </details>
+  </aside>
+  <main id="main" tabindex="-1"><p class="loading">กำลังโหลดบทเรียน…</p></main>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/languages/powershell.min.js"></script>
+<script>
+const COURSE = {"syllabus":["โปรแกรมคืออะไร และ Hello World","ตัวแปรและชนิดข้อมูล","ตัวดำเนินการ","รับและแสดงผล","เงื่อนไข","การวนซ้ำ","เมธอด","อาร์เรย์และลิสต์","สตริง","คลาสและออบเจกต์","การห่อหุ้ม","การสืบทอดและพหุสัณฐาน","อินเทอร์เฟซ","ข้อยกเว้น","Collections และ LINQ","ไฟล์","พื้นฐาน async","โปรเจกต์สุดท้าย"],"home":"# คอร์ส C# จากศูนย์\n\nคอร์สนี้สอนภาษา C# ตั้งแต่ยังไม่เคยเขียนโปรแกรมเลย จนเขียนโปรแกรมเล็ก ๆ ได้เองครบวงจร\nเนื้อหาเป็นภาษาไทย ส่วนชื่อในโค้ด (identifier) เป็นภาษาอังกฤษตามธรรมเนียมของโปรแกรมเมอร์\n\n## วิธีเรียน\n\n1. ติดตั้งเครื่องมือตาม [SETUP.md](#setup) ก่อน\n2. เรียนทีละบท ตามลำดับ เพราะแต่ละบทต่อยอดจากบทก่อนหน้า\n3. ในแต่ละบท:\n   - อ่าน `README.md` ของบทนั้นให้จบ\n   - **พิมพ์โค้ดเอง** ห้ามก๊อปวาง เพราะนิ้วต้องจำ syntax ด้วย\n   - รันโปรเจกต์ตัวอย่างด้วย `dotnet run`\n   - ทำแบบฝึกหัดเองก่อน แล้วค่อยเปิด `SOLUTIONS.md` เทียบ\n4. ทำแบบฝึกหัดเสร็จแล้วค่อยขอบทถัดไป บทใหม่จะถูกสร้างทีละบท\n\n## เกมฝึกเขียนโค้ด: NORTHSTAR-7 หนีออกจากยาน\n\nทุกบทมีด่านในเกม 3 มิติคู่กัน ยานอวกาศชนอุกกาบาต ต้อง **พิมพ์โค้ด C# จริง** ที่เทอร์มินัลในยานเพื่อกู้ระบบและหนีออกไปทีละห้อง\nเล่นคนเดียวได้ หรือ **เล่นสองคนพร้อมกัน** ผ่านรหัสห้อง เกมคอมไพล์โค้ดด้วยคอมไพเลอร์ C# ตัวจริงในเบราว์เซอร์ error จึงเหมือนตอนรัน `dotnet run` ทุกอย่าง\n\n👉 [เข้าเล่นเกม](space-escape/)\n\nแนะนำให้เรียนบทเรียนและทำแบบฝึกหัดก่อน แล้วค่อยเข้าด่านของบทนั้นกับเพื่อน\n\n## โครงสร้างของแต่ละบท\n\n```\nlessonNN-ชื่อบท/\n├── README.md          ← เนื้อหาบทเรียน (อธิบาย + ข้อผิดพลาดที่พบบ่อย + แบบฝึกหัด)\n├── SOLUTIONS.md       ← เฉลยแบบฝึกหัด\n├── lessonNN-....csproj← ไฟล์โปรเจกต์ (สร้างด้วย dotnet new console)\n└── Program.cs         ← โค้ดตัวอย่างที่รันได้\n```\n\nวิธีรันตัวอย่างของบทไหนก็ได้:\n\n```powershell\ncd \"C:\\programming_course\\c#-course\\lesson01-hello-world\"\n```\n\n```powershell\ndotnet run\n```\n\n## หลักสูตร\n\n| บท | หัวข้อ | สิ่งที่จะได้เรียน | สถานะ |\n|---|---|---|---|\n| 01 | [โปรแกรมคืออะไร และ Hello World](#lesson01) | โปรแกรม, คอมไพเลอร์, .NET, CLR, IL, JIT, โปรเจกต์แรก | ✅ พร้อมเรียน |\n| 02 | ตัวแปรและชนิดข้อมูล (Variables & Types) | `int`, `double`, `string`, `bool`, `char`, หน่วยความจำ, `var` | ⏳ |\n| 03 | ตัวดำเนินการ (Operators) | คณิตศาสตร์, การเปรียบเทียบ, ตรรกะ, ลำดับการคำนวณ | ⏳ |\n| 04 | รับและแสดงผล (Input / Output) | `Console.ReadLine`, การแปลงชนิดข้อมูล, string interpolation | ⏳ |\n| 05 | เงื่อนไข (Conditions) | `if`, `else`, `switch`, pattern matching เบื้องต้น | ⏳ |\n| 06 | การวนซ้ำ (Loops) | `for`, `while`, `do-while`, `foreach`, `break`, `continue` | ⏳ |\n| 07 | เมธอด (Methods) | พารามิเตอร์, ค่าที่ส่งกลับ, overloading, call stack | ⏳ |\n| 08 | อาร์เรย์และลิสต์ (Arrays & Lists) | `int[]`, `List\u003cT>`, index, การวนลูปผ่านข้อมูล | ⏳ |\n| 09 | สตริง (Strings) | immutability, เมธอดของ string, `StringBuilder` | ⏳ |\n| 10 | คลาสและออบเจกต์ (Classes & Objects) | class, object, constructor, stack กับ heap | ⏳ |\n| 11 | การห่อหุ้ม (Encapsulation) | `private`/`public`, property, ทำไมต้องซ่อนข้อมูล | ⏳ |\n| 12 | การสืบทอดและพหุสัณฐาน (Inheritance & Polymorphism) | `: base`, `virtual`/`override`, `abstract` | ⏳ |\n| 13 | อินเทอร์เฟซ (Interfaces) | `interface`, การเขียนโค้ดผ่านสัญญา | ⏳ |\n| 14 | ข้อยกเว้น (Exceptions) | `try`/`catch`/`finally`, `throw`, การออกแบบรับมือข้อผิดพลาด | ⏳ |\n| 15 | Collections และ LINQ | `Dictionary`, `HashSet`, `Where`, `Select`, lambda | ⏳ |\n| 16 | ไฟล์ (Files) | อ่าน/เขียนไฟล์ข้อความ, `using`, path | ⏳ |\n| 17 | พื้นฐาน async | `async`/`await`, `Task`, ทำไมโปรแกรมต้องไม่ \"ค้าง\" | ⏳ |\n| 18 | โปรเจกต์สุดท้าย | รวมทุกบทเป็นแอปเล็ก ๆ หนึ่งตัว | ⏳ |\n\n⏳ = ยังไม่ได้สร้าง จะสร้างเมื่อเรียนบทก่อนหน้าจบ\n","setup":"# การติดตั้งเครื่องมือสำหรับคอร์ส C#\n\n## สิ่งที่ตรวจพบในเครื่องนี้ (28 พ.ย. 2026)\n\n| เครื่องมือ | สถานะ | ความหมาย |\n|---|---|---|\n| `dotnet.exe` | มีอยู่ แต่ `dotnet --list-sdks` **ว่างเปล่า** | มีแค่ **Runtime** (.NET 8) ซึ่ง *รัน* โปรแกรมได้ แต่ *สร้าง/คอมไพล์* โปรแกรมไม่ได้ |\n| VS Code | 1.148.0 ติดตั้งแล้ว | ใช้เป็นตัวแก้โค้ดได้เลย |\n| ส่วนขยาย C# ใน VS Code | ยังไม่มี (มีแค่ `vscode-dotnet-runtime`) | ต้องติดตั้ง **C# Dev Kit** |\n| Visual Studio Community 2019 | ติดตั้งอยู่ | เก่าเกินไป รองรับ .NET สมัยใหม่ไม่ได้ ไม่ใช้ในคอร์สนี้ |\n\n## ชุดเครื่องมือที่แนะนำ: .NET 10 SDK + VS Code + C# Dev Kit\n\n**ทำไมเลือกชุดนี้**\n\n1. **.NET 10 เป็นรุ่น LTS (Long Term Support)** ได้รับการดูแลถึง พ.ย. 2028\n   ส่วน .NET 8 และ .NET 9 หมดระยะดูแลในเดือน พ.ย. 2026 นี้พอดี และ .NET 11 เป็นรุ่น STS ที่มีอายุสั้นกว่า\n   สำหรับการเรียน เราจึงเลือกรุ่นที่อยู่ได้นานที่สุด\n2. **VS Code มีอยู่แล้วและเบา** ส่วน Visual Studio 2026 ต้องโหลดหลาย GB\n3. **ได้เห็นการทำงานจริง** เพราะเราจะใช้คำสั่ง `dotnet new`, `dotnet build` และ `dotnet run` ในเทอร์มินัล\n   จึงเห็นว่าเบื้องหลังปุ่ม \"Run\" ทำอะไรบ้าง ซึ่ง IDE ใหญ่ ๆ มักซ่อนส่วนนี้ไว้\n   คล้ายกับ Arduino IDE ที่ปุ่ม Verify/Upload เรียกคอมไพเลอร์ให้เราอยู่เบื้องหลัง\n4. **C# Dev Kit ฟรีสำหรับบุคคลและการเรียน** ช่วยเติมโค้ดอัตโนมัติ (IntelliSense) ขีดเส้นใต้จุดที่ผิด และ debug ได้\n\n## ขั้นตอนติดตั้ง (คุณเป็นคนทำเอง)\n\nเปิด PowerShell หรือ Terminal แล้วรันทีละคำสั่ง\n\n**1) ติดตั้ง .NET 10 SDK**\n\n```powershell\nwinget install --id Microsoft.DotNet.SDK.10 -e\n```\n\n**2) ติดตั้งส่วนขยาย C# Dev Kit ใน VS Code** (คำสั่งนี้ติดตั้งส่วนขยาย C# ตัวหลักมาให้ด้วย)\n\n```powershell\ncode --install-extension ms-dotnettools.csdevkit\n```\n\n**3) ปิดแล้วเปิดเทอร์มินัลใหม่** เพื่อให้เทอร์มินัลรู้จัก PATH ใหม่ จากนั้นตรวจสอบ\n\n```powershell\ndotnet --list-sdks\n```\n\nควรเห็นบรรทัดที่ขึ้นต้นด้วย `10.0.` เช่น `10.0.404 [C:\\Program Files\\dotnet\\sdk]`\n\n```powershell\ndotnet --info\n```\n\n## ถ้ามีปัญหา\n\n- **`winget` ถามเรื่องยอมรับเงื่อนไข**: พิมพ์ `Y` แล้วกด Enter\n- **`dotnet --list-sdks` ยังว่าง**: ปิดเทอร์มินัลทุกหน้าต่าง รวมถึง VS Code แล้วเปิดใหม่ ถ้ายังว่างอีก ให้รีสตาร์ทเครื่อง\n- **ไม่อยากใช้ winget**: ดาวน์โหลดตัวติดตั้ง \"SDK 10.0 – Windows x64\" จาก https://dotnet.microsoft.com/download แทน\n","lessons":[{"id":"lesson01","num":1,"folder":"lesson01-hello-world","title":"โปรแกรมคืออะไร และ Hello World","readme":"# บทที่ 1: โปรแกรมคืออะไร และ Hello World\n\n> **เป้าหมายของบทนี้**\n> - เข้าใจว่า \"โปรแกรม\" คืออะไร และทำไมคอมพิวเตอร์อ่านโค้ดที่เราเขียนตรง ๆ ไม่ได้\n> - เข้าใจเส้นทางของโค้ด C# ตั้งแต่ไฟล์ `.cs` จนกลายเป็นคำสั่งที่ CPU ทำงาน ได้แก่ **คอมไพเลอร์ → IL → CLR → JIT**\n> - รู้ว่า **.NET SDK**, **Runtime** และ **BCL** ต่างกันอย่างไร\n> - สร้างโปรเจกต์แรกด้วย `dotnet new console` แล้วรันด้วย `dotnet run`\n> - อ่านโค้ด `Console.WriteLine(\"Hello, World!\");` ออกทุกตัวอักษร\n> - อ่าน error ของคอมไพเลอร์เป็น\n\n---\n\n## 1. โปรแกรมคืออะไร\n\n**โปรแกรม** คือ *ลำดับคำสั่ง* ที่บอกคอมพิวเตอร์ว่าต้องทำอะไร ทีละขั้น\n\nปัญหาคือ CPU ไม่เข้าใจภาษาอังกฤษ ไม่เข้าใจ C# และไม่เข้าใจภาษาใดที่คนอ่านออกเลย\nCPU เข้าใจแค่ **ภาษาเครื่อง (machine code)** ซึ่งเป็นตัวเลขฐานสองที่แต่ละชุดแทนคำสั่งพื้นฐานมาก ๆ เช่น\n\n- \"เอาตัวเลขในช่องหน่วยความจำ A มาบวกกับ B\"\n- \"ถ้าผลเป็นศูนย์ ให้กระโดดไปทำคำสั่งที่ตำแหน่ง X\"\n\nmachine code ของ CPU แต่ละตระกูลก็ต่างกัน เช่น Intel/AMD (x64), ARM (มือถือ, Mac รุ่นใหม่) และ AVR (ชิปบน Arduino Uno)\n\nดังนั้นต้องมี **ตัวแปลภาษา** จากโค้ดที่คนอ่านได้ (**source code**) ไปเป็นภาษาเครื่อง ซึ่งมีสองแนวทางหลัก\n\n| แนวทาง | ทำงานอย่างไร | ตัวอย่าง |\n|---|---|---|\n| **Compiler (คอมไพเลอร์)** | แปลทั้งโปรแกรม *ล่วงหน้า* ให้เสร็จก่อนรัน | C, C++, Arduino |\n| **Interpreter (อินเทอร์พรีเตอร์)** | อ่านและทำทีละบรรทัด *ขณะรัน* | Python (โดยทั่วไป), JavaScript ยุคแรก |\n\nC# ใช้ **ทั้งสองแบบผสมกัน** ซึ่งจะอธิบายในหัวข้อ 3\n\n---\n\n## 2. เทียบกับ Arduino ที่คุณรู้จัก\n\nตอนกด **Upload** ใน Arduino IDE เกิดสิ่งนี้เบื้องหลัง\n\n```\nsketch.ino (C++)  ──avr-gcc คอมไพล์──▶  sketch.hex (machine code ของ AVR)  ──อัปโหลด──▶  ชิป ATmega328P รันเลย\n```\n\n- คอมไพล์ **ครั้งเดียว ตรงไปที่ machine code** ของชิปตัวนั้น\n- ไฟล์ `.hex` ที่ได้ใช้ได้กับ AVR เท่านั้น ถ้าเอาไปใส่ ESP32 ก็ใช้ไม่ได้ ต้องคอมไพล์ใหม่ด้วยคอมไพเลอร์ของ ESP32\n- ไม่มีอะไรคอยดูแลโปรแกรมตอนรัน ถ้าเขียนข้อมูลเกินขนาดอาร์เรย์ ก็ไปทับหน่วยความจำส่วนอื่นเงียบ ๆ\n\nC# เลือกทางที่ต่างออกไป และนั่นคือหัวใจของบทนี้\n\n---\n\n## 3. เส้นทางของโค้ด C#: สองขั้นตอน\n\n```\n ┌─────────────┐   ① คอมไพล์ (ตอน build)          ┌──────────────────────┐\n │ Program.cs  │ ────────────────────────────────▶ │ lesson01-....dll     │\n │ (C# ที่เราเขียน)│   คอมไพเลอร์ Roslyn (csc)        │ ภายในเป็น IL + metadata│\n └─────────────┘                                    └──────────┬───────────┘\n                                                               │ ② รัน (ตอน dotnet run)\n                                                               ▼\n                                          ┌────────────────────────────────────────┐\n                                          │ CLR (Common Language Runtime)          │\n                                          │  • โหลด .dll                             │\n                                          │  • ตรวจความถูกต้องของ IL                   │\n                                          │  • JIT แปลง IL → machine code ของ CPU นี้ │\n                                          │  • Garbage Collector คอยคืนหน่วยความจำ    │\n                                          └──────────────────┬─────────────────────┘\n                                                             ▼\n                                                    CPU (x64) ทำงานจริง\n```\n\n### ขั้นที่ ① คอมไพเลอร์ C# (ชื่อ Roslyn) แปลง C# เป็น IL\n\n**IL (Intermediate Language)** หรือ CIL คือ \"ภาษากลาง\" ที่หน้าตาคล้าย machine code\nแต่ **ไม่ผูกกับ CPU ตัวไหน** ตัวอย่างเช่น `Console.WriteLine(\"Hello\")` จะกลายเป็น IL ประมาณนี้\n\n```\nldstr      \"Hello\"                                   // ดันข้อความ \"Hello\" ขึ้น stack\ncall       void [System.Console]System.Console::WriteLine(string)   // เรียกเมธอด\nret                                                   // จบ\n```\n\nไฟล์ `.dll` ยังเก็บ **metadata** ไว้ด้วย คือข้อมูลว่าในโปรแกรมมีคลาสอะไร เมธอดอะไร รับพารามิเตอร์ชนิดไหน\nCLR ใช้ metadata นี้ตรวจความปลอดภัย ส่วน VS Code ก็ใช้เพื่อเติมโค้ดอัตโนมัติ\n\nตอนคอมไพล์ คอมไพเลอร์ยัง **ตรวจโค้ดของเรา** ด้วย เช่น ลืม `;` เรียกเมธอดที่ไม่มีอยู่จริง หรือเอาข้อความไปบวกกับสิ่งที่บวกไม่ได้\nถ้าเจอข้อผิดพลาด มันจะ **ไม่สร้าง .dll เลย** และบอก error มาแทน ข้อผิดพลาดแบบนี้เรียกว่า **compile-time error**\n\n### ขั้นที่ ② CLR รันโปรแกรม และ JIT แปลงเป็น machine code\n\n**CLR (Common Language Runtime)** คือโปรแกรมที่คอยรันโปรแกรม .NET อีกที หน้าที่หลักของมันคือ\n\n1. **JIT (Just-In-Time compiler)** เมื่อเมธอดไหนถูกเรียก *ครั้งแรก* JIT จะแปลง IL ของเมธอดนั้นเป็น machine code ของ CPU ที่รันอยู่ แล้วเก็บไว้ใช้ซ้ำ\n   คำว่า \"just in time\" หมายถึงแปลง \"พอดีตอนที่ต้องใช้\"\n2. **Garbage Collector (GC)** คอยคืนหน่วยความจำที่ไม่ใช้แล้วให้อัตโนมัติ เราไม่ต้องสั่ง `free()` เองเหมือนในภาษา C\n3. **ความปลอดภัยของชนิดข้อมูล (type safety)** เช่น ถ้าเข้าถึงอาร์เรย์เกินขอบเขต CLR จะหยุดโปรแกรมด้วย error ที่ชัดเจน\n   แทนที่จะไปทับหน่วยความจำเงียบ ๆ แบบที่เกิดบน Arduino ได้ ข้อผิดพลาดตอนรันแบบนี้เรียกว่า **runtime error** หรือ exception ซึ่งจะเรียนในบทที่ 14\n\n### ทำไมต้องยุ่งยากสองขั้น\n\n| ข้อดี | เพราะอะไร |\n|---|---|\n| **ข้ามแพลตฟอร์ม** | `.dll` ไฟล์เดียวรันได้ทั้งบน Windows, Linux และ macOS รวมถึง CPU x64 และ ARM เพราะ JIT บนแต่ละเครื่องแปลงให้เอง |\n| **ปลอดภัยกว่า** | CLR ตรวจ IL ก่อนรัน และคอยเฝ้าระหว่างรัน |\n| **เร็ว** | JIT รู้ว่า CPU จริงรองรับคำสั่งพิเศษอะไรบ้าง จึงปรับแต่งโค้ดให้เข้ากับเครื่องนั้นได้ |\n| **หลายภาษาใช้ร่วมกันได้** | C#, F# และ VB.NET คอมไพล์เป็น IL เหมือนกัน จึงเรียกใช้โค้ดของกันและกันได้ |\n\nข้อเสียคือตอนเริ่มโปรแกรมจะช้ากว่า C++ เล็กน้อย เพราะต้องรอ JIT และเครื่องต้องมี .NET Runtime\nซึ่งเป็นเหตุผลที่ C# ไม่ได้ใช้เขียนบน Arduino Uno ที่มี RAM แค่ 2 KB\n\n---\n\n## 4. .NET คืออะไร: SDK, Runtime และ BCL\n\nคำว่า \".NET\" หมายถึง *แพลตฟอร์มทั้งชุด* ไม่ใช่ภาษา ส่วน C# เป็นแค่ภาษาหนึ่งที่ใช้บนแพลตฟอร์มนี้\n\n```\n.NET SDK  (สำหรับนักพัฒนา: ใช้ \"สร้าง\" โปรแกรม)\n├── คอมไพเลอร์ C# (Roslyn)\n├── เครื่องมือบรรทัดคำสั่ง dotnet (new, build, run, ...)\n├── ระบบ build (MSBuild) และตัวจัดการแพ็กเกจ (NuGet)\n└── .NET Runtime  (สำหรับทุกคน: ใช้ \"รัน\" โปรแกรม)\n    ├── CLR  (JIT + GC + ...)\n    └── BCL — Base Class Library: ไลบรารีมาตรฐานสำเร็จรูป\n        เช่น Console, Math, File, List\u003cT>, HttpClient ...\n```\n\n- เครื่องของคุณเดิมมีแค่ **Runtime 8** จึง *รัน* โปรแกรม .NET 8 ได้ แต่ *สร้าง* ไม่ได้ เพราะไม่มีคอมไพเลอร์ จึงต้องติดตั้ง **SDK** (ดู [SETUP.md](#setup))\n- `Console` ที่เราจะใช้แสดงข้อความ **ไม่ได้เป็นส่วนหนึ่งของภาษา C#** แต่เป็นคลาสหนึ่งใน BCL\n  เทียบกับ Arduino ได้ว่า `Serial.println()` ก็ไม่ได้เป็นส่วนของภาษา C++ แต่มาจากไลบรารีของ Arduino\n\n> **ประวัติย่อ:** \".NET Framework\" (2002–2019) เป็นรุ่นเก่าที่รันบน Windows อย่างเดียว\n> ส่วน \".NET\" รุ่นใหม่ (เดิมชื่อ .NET Core เริ่มปี 2016 และใช้ชื่อ .NET 5, 6, 7, … ตั้งแต่ปี 2020) รันได้ทุกระบบ คอร์สนี้ใช้ **.NET 10**\n> ถ้าค้นเจอบทความที่พูดถึง \".NET Framework 4.8\" ให้รู้ว่าเป็นของรุ่นเก่า\n\n---\n\n## 5. ลงมือ: สร้างโปรเจกต์แรกเอง\n\nไฟล์ในโฟลเดอร์ `lesson01-hello-world` นี้คือ **ตัวอย่างที่ทำเสร็จแล้ว**\nแต่ให้คุณสร้างโปรเจกต์ของตัวเองตั้งแต่ศูนย์ เพื่อฝึกมือ\n\n**ขั้นที่ 1:** เปิดเทอร์มินัล แล้วไปที่โฟลเดอร์คอร์ส\n\n```powershell\ncd \"C:\\programming_course\\c#-course\"\n```\n\n**ขั้นที่ 2:** สร้างโปรเจกต์ console ชื่อ `my-hello`\n\n```powershell\ndotnet new console -o my-hello\n```\n\n`new console` แปลว่าให้สร้างจาก *แม่แบบ (template)* ชื่อ console ส่วน `-o my-hello` แปลว่าให้สร้างโฟลเดอร์ชื่อ `my-hello` แล้ววางไฟล์ไว้ในนั้น\n\n**ขั้นที่ 3:** เข้าโฟลเดอร์ แล้วเปิดด้วย VS Code\n\n```powershell\ncd my-hello\n```\n\n```powershell\ncode .\n```\n\n(`.` แปลว่า \"โฟลเดอร์ปัจจุบัน\")\n\n**ขั้นที่ 4:** รัน\n\n```powershell\ndotnet run\n```\n\nควรเห็นข้อความ `Hello, World!` ขึ้นมา 🎉\n\n### ไฟล์ที่ `dotnet new console` สร้างให้\n\n```\nmy-hello/\n├── my-hello.csproj   ← \"ใบสั่งงาน\" บอกระบบ build ว่าจะสร้างอะไร อย่างไร\n├── Program.cs        ← โค้ด C# ของเรา\n├── obj/              ← ไฟล์ชั่วคราวระหว่าง build (ไม่ต้องแตะ)\n└── bin/              ← ผลลัพธ์จากการ build อยู่ที่นี่ (เกิดหลัง dotnet run หรือ dotnet build)\n    └── Debug/net10.0/\n        ├── my-hello.dll   ← โปรแกรมของเราในรูป IL\n        └── my-hello.exe   ← ตัวเปิดเล็ก ๆ (apphost) ที่เรียก CLR มารัน .dll ให้\n```\n\n### อ่านไฟล์ `.csproj` ทีละบรรทัด\n\n```xml\n\u003cProject Sdk=\"Microsoft.NET.Sdk\">          \u003c!-- ใช้กฎการ build มาตรฐานของ .NET -->\n  \u003cPropertyGroup>\n    \u003cOutputType>Exe\u003c/OutputType>           \u003c!-- สร้างเป็นโปรแกรมที่รันได้ (ไม่ใช่ไลบรารี) -->\n    \u003cTargetFramework>net10.0\u003c/TargetFramework> \u003c!-- ใช้ .NET รุ่น 10 -->\n    \u003cRootNamespace>my_hello\u003c/RootNamespace>    \u003c!-- namespace ตั้งต้น (ชื่อโปรเจกต์ที่แปลง - เป็น _) -->\n    \u003cImplicitUsings>enable\u003c/ImplicitUsings>    \u003c!-- ใส่ using System; ฯลฯ ให้อัตโนมัติ -->\n    \u003cNullable>enable\u003c/Nullable>                \u003c!-- ให้คอมไพเลอร์เตือนเรื่องค่า null (บทหลัง ๆ) -->\n  \u003c/PropertyGroup>\n\u003c/Project>\n```\n\nเทียบกับ Arduino ได้ว่า `.csproj` ทำหน้าที่คล้ายการเลือก **Tools → Board** และตั้งค่าต่าง ๆ ใน Arduino IDE เพียงแต่ที่นี่เขียนไว้เป็นไฟล์\n\n---\n\n## 6. อ่านโค้ดทีละตัวอักษร\n\n`Program.cs` ที่ได้จาก template มีแค่บรรทัดเดียว\n\n```csharp\nConsole.WriteLine(\"Hello, World!\");\n```\n\n| ส่วน | ความหมาย |\n|---|---|\n| `Console` | ชื่อ **คลาส** ใน BCL ที่ดูแลหน้าจอข้อความ (console) |\n| `.` | ตัวเข้าถึงสมาชิก (member access) อ่านว่า \"ของ\" ดังนั้น `Console.WriteLine` คือ \"WriteLine ของ Console\" |\n| `WriteLine` | ชื่อ **เมธอด** (ชุดคำสั่งที่มีชื่อ) หน้าที่คือแสดงข้อความแล้วขึ้นบรรทัดใหม่ |\n| `( ... )` | **เรียกใช้** เมธอด ของที่อยู่ในวงเล็บคือ **อาร์กิวเมนต์** ที่ส่งให้เมธอด |\n| `\"Hello, World!\"` | **string literal** คือข้อความตายตัว ต้องอยู่ในเครื่องหมาย `\"` คู่ |\n| `;` | จบ **คำสั่ง (statement)** เหมือนจุด (.) ตอนจบประโยค |\n\n> เทียบกับ Arduino: `Console.WriteLine(\"Hi\");` ≈ `Serial.println(\"Hi\");` ทั้งคู่คือ \"เรียกเมธอดของออบเจกต์/คลาสที่ดูแลช่องทางแสดงผล\"\n\n### แล้ว `main()` หายไปไหน\n\nใน Arduino ต้องมี `setup()` และ `loop()` ส่วนในภาษา C/C++ ต้องมี `main()` เป็นจุดเริ่มต้นของโปรแกรม\nC# ก็ต้องมีจุดเริ่มต้นเหมือนกัน ชื่อว่า `Main`\n\nแต่ตั้งแต่ C# 9 มีฟีเจอร์ **top-level statements** ซึ่งให้เราเขียนคำสั่งไว้ระดับบนสุดของไฟล์ได้เลย\nแล้ว **คอมไพเลอร์จะห่อโค้ดเป็นคลาสและเมธอด Main ให้เอง** โค้ดบรรทัดเดียวข้างบนจึงเทียบเท่ากับแบบเต็มนี้\n\n```csharp\nusing System;                 // บอกว่าจะใช้ของใน namespace System (Console อยู่ในนั้น)\n\nnamespace MyHello             // namespace = \"นามสกุล\" ของโค้ด ป้องกันชื่อชนกัน\n{\n    internal class Program    // C# บังคับให้โค้ดอยู่ในคลาส (บทที่ 10)\n    {\n        static void Main(string[] args)   // จุดเริ่มต้นของโปรแกรม\n        {\n            Console.WriteLine(\"Hello, World!\");\n        }\n    }\n}\n```\n\nทั้งสองแบบได้ IL ที่แทบเหมือนกัน คอร์สนี้จะใช้ top-level statements ไปก่อนเพราะสั้นกว่า\nแต่ให้รู้ไว้ว่าเบื้องหลังมีคลาสและ `Main` อยู่เสมอ และจะเห็นแบบเต็มบ่อยในโค้ดเก่า ๆ บนอินเทอร์เน็ต\n\n`using System;` ไม่ต้องเขียนเองเพราะใน `.csproj` เปิด `ImplicitUsings` ไว้แล้ว\n\n---\n\n## 7. `dotnet run` ทำอะไรเบื้องหลัง\n\n`dotnet run` คือการทำ 3 อย่างต่อกัน\n\n1. **restore** เช็กและโหลดแพ็กเกจที่โปรเจกต์ต้องใช้ (ตอนนี้ยังไม่มี)\n2. **build** เรียกคอมไพเลอร์ Roslyn แปลง `Program.cs` เป็น `bin/Debug/net10.0/my-hello.dll`\n3. **run** เริ่ม CLR โหลด `.dll` แล้ว JIT ทำให้มันรัน\n\nลองแยกทำทีละขั้นเองเพื่อให้เห็นกับตา\n\n```powershell\ndotnet build\n```\n\n```powershell\ndotnet bin\\Debug\\net10.0\\my-hello.dll\n```\n\nคำสั่งที่สองคือ \"ให้ `dotnet` (ซึ่งเป็นตัวโฮสต์ของ CLR) รัน .dll นี้\" ไม่มีการคอมไพล์ใหม่ เพราะ build ไว้แล้ว\n\n---\n\n## 8. `Write` กับ `WriteLine` และอักขระพิเศษ\n\n```csharp\nConsole.Write(\"A\");        // แสดง A แล้ว \"ไม่\" ขึ้นบรรทัดใหม่\nConsole.Write(\"B\");\nConsole.WriteLine(\"C\");    // แสดง C แล้วขึ้นบรรทัดใหม่\nConsole.WriteLine(\"D\");\n```\n\nผลลัพธ์:\n\n```\nABC\nD\n```\n\nถ้าอยากใส่อักขระพิเศษในข้อความ ต้องใช้ **escape sequence** ซึ่งขึ้นต้นด้วย `\\`\n\n| เขียนในโค้ด | ได้ผลเป็น |\n|---|---|\n| `\\n` | ขึ้นบรรทัดใหม่ (new line) |\n| `\\t` | แท็บ (เว้นช่องไปถึงจุดตั้งแท็บถัดไป) |\n| `\\\"` | เครื่องหมาย `\"` (เพราะ `\"` เฉย ๆ จะถูกเข้าใจว่าเป็นจุดจบข้อความ) |\n| `\\\\` | เครื่องหมาย `\\` หนึ่งตัว |\n\n```csharp\nConsole.WriteLine(\"เขาพูดว่า \\\"สวัสดี\\\"\\nแล้วก็เดินจากไป\");\nConsole.WriteLine(\"C:\\\\programming_course\");\n```\n\n### ภาษาไทยบนหน้าจอ\n\nconsole ของ Windows บางตัวยังไม่ได้ตั้งค่าให้แสดงภาษาไทย (UTF-8) ทำให้ขึ้นเป็น `?????`\nวิธีแก้คือใส่บรรทัดนี้ไว้ **บนสุด** ของโปรแกรม\n\n```csharp\nConsole.OutputEncoding = System.Text.Encoding.UTF8;\n```\n\nบรรทัดนี้บอก console ว่าจะส่งตัวอักษรในรูปแบบ UTF-8 ซึ่งเป็นมาตรฐานที่รองรับทุกภาษา\n(ถ้ายังเป็นสี่เหลี่ยม แปลว่า *ฟอนต์* ของเทอร์มินัลไม่มีอักษรไทย ให้ใช้ Windows Terminal หรือเทอร์มินัลใน VS Code)\n\n### คอมเมนต์ (comment)\n\nข้อความที่คอมไพเลอร์ข้ามไป ใช้เขียนโน้ตให้คนอ่าน\n\n```csharp\n// คอมเมนต์บรรทัดเดียว: ข้ามทุกอย่างหลัง // จนจบบรรทัด\nConsole.WriteLine(\"Hi\"); // ใส่ท้ายบรรทัดก็ได้\n\n/* คอมเมนต์หลายบรรทัด\n   ข้ามทุกอย่างจนกว่าจะเจอเครื่องหมายปิด */\n```\n\n---\n\n## 9. อ่าน error ของคอมไพเลอร์ให้เป็น\n\nลองลบ `;` ท้ายบรรทัดแล้วรัน จะได้ประมาณนี้\n\n```\nC:\\...\\my-hello\\Program.cs(2,35): error CS1002: ; expected\n```\n\nแยกส่วนได้ดังนี้\n\n| ส่วน | ความหมาย |\n|---|---|\n| `Program.cs` | ไฟล์ที่ผิด |\n| `(2,35)` | **บรรทัดที่ 2, ตัวอักษรที่ 35** |\n| `error` | ร้ายแรงจนสร้างโปรแกรมไม่ได้ (ถ้าเป็น `warning` จะยังสร้างได้ แต่ควรแก้) |\n| `CS1002` | รหัส error เอาไปค้นใน Google ได้ |\n| `; expected` | คำอธิบาย: \"คาดว่าจะเจอ `;`\" |\n\n**นิสัยที่ดี:** เมื่อเจอ error หลายตัว ให้แก้ **ตัวแรกสุดก่อนเสมอ** เพราะ error ตัวหลัง ๆ มักเป็นผลพวงจากตัวแรก\n\n---\n\n## 10. ข้อผิดพลาดที่พบบ่อย\n\n| อาการ | สาเหตุ | วิธีแก้ |\n|---|---|---|\n| `error CS1002: ; expected` | ลืม `;` | เติม `;` ท้ายคำสั่ง |\n| `error CS0103: The name 'console' does not exist` | C# **แยกตัวพิมพ์เล็ก/ใหญ่** (case-sensitive) `console` ≠ `Console` | ใช้ตัวพิมพ์ตรงตามชื่อจริง: `Console`, `WriteLine` |\n| `error CS1056: Unexpected character '“'` | ก๊อปโค้ดจากเว็บหรือ Word แล้วได้ \"smart quotes\" `“ ”` มาแทน `\"` | พิมพ์ `\"` ใหม่เองบนคีย์บอร์ด |\n| `error CS1010: Newline in constant` | ลืมปิด `\"` ของข้อความ | ใส่ `\"` ปิดให้ครบคู่ |\n| `Couldn't find a project to run` | รัน `dotnet run` ผิดโฟลเดอร์ (ไม่มี `.csproj` ในโฟลเดอร์นั้น) | `cd` เข้าโฟลเดอร์ที่มี `.csproj` ก่อน |\n| แก้โค้ดแล้วผลไม่เปลี่ยน | ยังไม่ได้ **บันทึกไฟล์** | กด `Ctrl+S` (หรือเปิด File → Auto Save) |\n| ภาษาไทยขึ้นเป็น `???` | console ไม่ได้ใช้ UTF-8 | ใส่ `Console.OutputEncoding = System.Text.Encoding.UTF8;` |\n| `The command could not be loaded... No .NET SDKs were found` | ยังไม่ได้ติดตั้ง SDK หรือยังไม่เปิดเทอร์มินัลใหม่ | ดู [SETUP.md](#setup) |\n\n---\n\n## 11. สรุป\n\n- CPU เข้าใจแค่ machine code จึงต้องแปลโค้ดก่อน\n- C# แปล **สองขั้น**: ขั้นแรกคอมไพเลอร์ Roslyn แปลง `.cs` เป็น **IL** ใน `.dll` ตอน build จากนั้น **CLR** ใช้ **JIT** แปลง IL เป็น machine code ตอนรัน\n- **SDK** = เครื่องมือสร้างโปรแกรม (มี Runtime อยู่ข้างใน), **Runtime** = CLR + BCL ใช้รันโปรแกรม, **BCL** = ไลบรารีมาตรฐาน เช่น `Console`\n- `dotnet new console` สร้างโปรเจกต์, `dotnet build` คอมไพล์, `dotnet run` ทำ build + รันในคำสั่งเดียว\n- top-level statements ซ่อน `class Program` และ `Main` ไว้ให้ แต่ของพวกนี้ยังมีอยู่จริงเบื้องหลัง\n- C# แยกตัวพิมพ์เล็ก/ใหญ่ และทุกคำสั่งจบด้วย `;`\n\nตัวอย่างโค้ดที่รวมทุกอย่างในบทนี้อยู่ที่ [Program.cs](#lesson01-code) ให้อ่านและรันดู\n\n```powershell\ncd \"C:\\programming_course\\c#-course\\lesson01-hello-world\"\n```\n\n```powershell\ndotnet run\n```\n\n---\n\n## 12. แบบฝึกหัด\n\nทำในโปรเจกต์ `my-hello` ของคุณเอง **ห้ามดูเฉลยก่อนลองเอง** (เฉลยอยู่ใน [SOLUTIONS.md](#lesson01-solutions))\n\n**ข้อ 1: แนะนำตัว**\nเขียนโปรแกรมแสดงข้อความ 3 บรรทัด: ชื่อของคุณ, สิ่งที่ชอบ และเหตุผลที่อยากเรียน C# (เป็นภาษาไทย)\n\n**ข้อ 2: Write กับ WriteLine**\nใช้ `Console.Write` อย่างน้อย 3 ครั้ง และ `Console.WriteLine` อย่างน้อย 1 ครั้ง ให้ได้ผลลัพธ์ตรงตามนี้\n\n```\n1 2 3\n4\n```\n\n**ข้อ 3: กล่อง ASCII**\nใช้ `WriteLine` วาดรูปนี้\n\n```\n+--------+\n|   C#   |\n+--------+\n```\n\nแล้วลองทำอีกครั้งโดยใช้ `WriteLine` **แค่ครั้งเดียว** (ใบ้: `\\n`)\n\n**ข้อ 4: escape sequence**\nแสดงข้อความนี้ให้ตรงทุกตัวอักษร\n\n```\nไฟล์อยู่ที่ \"C:\\programming_course\\c#-course\"\nชื่อ\tอายุ\n```\n\n(บรรทัดที่สองมีแท็บคั่นระหว่าง `ชื่อ` กับ `อายุ`)\n\n**ข้อ 5: ทำให้พังโดยตั้งใจ**\nทำทีละข้อ แล้วจดว่าได้ **รหัส error อะไร บรรทัดไหน ตัวอักษรที่เท่าไร** จากนั้นแก้กลับให้ถูก\n\n1. ลบ `;`\n2. เปลี่ยน `Console` เป็น `console`\n3. ลบ `\"` ตัวปิดออก\n4. เปลี่ยน `WriteLine` เป็น `Writeline`\n\n**ข้อ 6: ส่องเบื้องหลัง**\n1. รัน `dotnet build` แล้วเปิดโฟลเดอร์ `bin\\Debug\\net10.0` ดูว่ามีไฟล์อะไรบ้าง\n2. รันโปรแกรมด้วย `dotnet bin\\Debug\\net10.0\\my-hello.dll` โดยตรง\n3. ดับเบิลคลิกหรือรัน `bin\\Debug\\net10.0\\my-hello.exe` ดู\n4. **คำถาม:** ถ้าคุณแก้ `Program.cs` แต่ไม่ได้ build ใหม่ แล้วรัน `.dll` ตรง ๆ จะได้ผลแบบเดิมหรือแบบใหม่ เพราะอะไร\n\n**ข้อ 7: คำถามความเข้าใจ (ตอบเป็นคำพูด)**\n1. IL ต่างจาก machine code อย่างไร และทำไม C# ไม่คอมไพล์เป็น machine code ตรง ๆ แบบ Arduino\n2. ถ้าเพื่อนมีแค่ .NET Runtime (ไม่มี SDK) เขารัน `my-hello.dll` ของคุณได้ไหม และเขาแก้โค้ดแล้ว build ใหม่ได้ไหม\n3. `Console` เป็นส่วนหนึ่งของภาษา C# หรือไม่ ถ้าไม่ใช่ มันมาจากไหน\n\n---\n\n## 13. ด่านในเกม: ห้องจำศีล\n\nทำแบบฝึกหัดเสร็จแล้ว ลองเข้า **ด่าน 1: ห้องจำศีล** ในเกม [NORTHSTAR-7 หนีออกจากยาน](../space-escape/) กับเพื่อน\nด่านนี้มีเทอร์มินัล 4 เครื่อง ทุกเครื่องต้องพิมพ์โค้ดเองทั้งหมด\n\n| เทอร์มินัล | ฝึกอะไร |\n|---|---|\n| แผงไฟฉุกเฉิน | เขียน `Console.WriteLine` จากศูนย์ ให้ผลลัพธ์ตรงทุกตัวอักษร |\n| วิทยุฉุกเฉิน | **debug**: โค้ดพังมา 4 จุด ต้องอ่าน error แล้วแก้ทีละตัว |\n| ล็อกประตู A | escape sequence `\\\"` |\n| ล็อกประตู B | escape sequence `\\\\` และ `\\t` |\n\nรหัสของล็อกประตูเขียนอยู่บนผนังคนละฝั่งของห้อง และจะมองเห็นก็ต่อเมื่อกู้ไฟแล้วเท่านั้น จึงต้องช่วยกันวางแผน\n\n---\n\n➡️ ทำแบบฝึกหัดและผ่านด่านแล้ว บอกได้เลยว่าพร้อมไป **บทที่ 2: ตัวแปรและชนิดข้อมูล**\n","solutions":"# เฉลยแบบฝึกหัด บทที่ 1\n\n> ลองทำเองก่อนนะ! คำตอบของคุณไม่จำเป็นต้องเหมือนเฉลยทุกตัวอักษร ขอแค่ผลลัพธ์ถูกและเข้าใจว่าทำไมก็พอ\n\n---\n\n## ข้อ 1: แนะนำตัว\n\n```csharp\nConsole.OutputEncoding = System.Text.Encoding.UTF8;   // ให้แสดงภาษาไทยได้\n\nConsole.WriteLine(\"ชื่อ: สมชาย\");\nConsole.WriteLine(\"ชอบ: เล่น Arduino\");\nConsole.WriteLine(\"อยากเรียน C# เพราะอยากเขียนโปรแกรมบนคอมที่คุยกับบอร์ดได้\");\n```\n\n**ประเด็น:** `WriteLine` แต่ละครั้งขึ้นบรรทัดใหม่ให้เอง และบรรทัดแรกต้องอยู่ *ก่อน* การแสดงภาษาไทยทุกครั้ง\n\n---\n\n## ข้อ 2: Write กับ WriteLine\n\n```csharp\nConsole.Write(\"1 \");\nConsole.Write(\"2 \");\nConsole.WriteLine(\"3\");\nConsole.WriteLine(\"4\");\n```\n\nหรือ\n\n```csharp\nConsole.Write(\"1 \");\nConsole.Write(\"2 \");\nConsole.Write(\"3\");\nConsole.WriteLine();      // WriteLine ที่ไม่มีอาร์กิวเมนต์ = ขึ้นบรรทัดใหม่อย่างเดียว\nConsole.WriteLine(\"4\");\n```\n\n**ประเด็น:** ช่องว่างระหว่างตัวเลขต้องใส่เองในข้อความ เพราะ `Write` ไม่เติมอะไรให้เลย\n\n---\n\n## ข้อ 3: กล่อง ASCII\n\nแบบหลายบรรทัด:\n\n```csharp\nConsole.WriteLine(\"+--------+\");\nConsole.WriteLine(\"|   C#   |\");\nConsole.WriteLine(\"+--------+\");\n```\n\nแบบ `WriteLine` ครั้งเดียว:\n\n```csharp\nConsole.WriteLine(\"+--------+\\n|   C#   |\\n+--------+\");\n```\n\n**ประเด็น:** `\\n` คือ \"ขึ้นบรรทัดใหม่\" ที่ฝังอยู่ในข้อความ\n\n---\n\n## ข้อ 4: escape sequence\n\n```csharp\nConsole.OutputEncoding = System.Text.Encoding.UTF8;\n\nConsole.WriteLine(\"ไฟล์อยู่ที่ \\\"C:\\\\programming_course\\\\c#-course\\\"\");\nConsole.WriteLine(\"ชื่อ\\tอายุ\");\n```\n\n**ประเด็น:**\n- `\"` ข้างในข้อความต้องเขียนเป็น `\\\"` ไม่อย่างนั้นคอมไพเลอร์จะคิดว่าข้อความจบตรงนั้น\n- `\\` หนึ่งตัวต้องเขียนเป็น `\\\\` เพราะ `\\` เดี่ยว ๆ คือจุดเริ่มของ escape sequence\n  ถ้าเขียน `\"C:\\programming\"` คอมไพเลอร์จะอ่าน `\\p` แล้วฟ้อง `error CS1009: Unrecognized escape sequence`\n- (แถม) C# มี **verbatim string** ที่ขึ้นต้นด้วย `@` ซึ่งไม่ตีความ `\\` เหมาะกับ path:\n  `@\"C:\\programming_course\\c#-course\"` ถ้าจะใส่ `\"` ใน verbatim string ให้เขียนเป็น `\"\"` (เครื่องหมายคำพูดสองตัว)\n\n---\n\n## ข้อ 5: ทำให้พังโดยตั้งใจ\n\nตำแหน่งบรรทัดและตัวอักษรขึ้นกับโค้ดของคุณ แต่รหัส error ควรเป็นประมาณนี้\n\n| สิ่งที่ทำ | error ที่ได้ | ความหมาย |\n|---|---|---|\n| ลบ `;` | `CS1002: ; expected` | คาดว่าจะเจอ `;` |\n| `console` | `CS0103: The name 'console' does not exist in the current context` | ไม่รู้จักชื่อนี้ (เพราะ case-sensitive) |\n| ลบ `\"` ตัวปิด | `CS1010: Newline in constant` (มักตามมาด้วย `CS1026: ) expected`, `CS1002`) | ข้อความไม่ได้ปิดก่อนจบบรรทัด |\n| `Writeline` | `CS0117: 'Console' does not contain a definition for 'Writeline'` | คลาส Console ไม่มีเมธอดชื่อนี้ |\n\n**ประเด็น:**\n- ในกรณีที่ลบ `\"` จะเห็น error หลายตัวจากความผิดพลาดเดียว แก้ตัวแรกตัวเดียว ตัวอื่นก็หายตาม\n- ตอนพิมพ์ใน VS Code ที่มี C# Dev Kit จะเห็น **เส้นหยักสีแดง** ทันทีโดยไม่ต้องรัน เพราะ VS Code เรียกคอมไพเลอร์ Roslyn ตัวเดียวกันอยู่เบื้องหลังตลอดเวลา\n\n---\n\n## ข้อ 6: ส่องเบื้องหลัง\n\n1. ในโฟลเดอร์ `bin\\Debug\\net10.0` จะเจอไฟล์ประมาณนี้\n   - `my-hello.dll` คือโปรแกรมของเราในรูป **IL**\n   - `my-hello.exe` คือ **apphost** ตัวเปิดเล็ก ๆ สำหรับ Windows ที่ไปหา .NET Runtime แล้วสั่งรัน `.dll`\n   - `my-hello.pdb` เก็บข้อมูลสำหรับ debug ว่า IL ตรงไหนมาจากบรรทัดไหนของ `.cs`\n   - `my-hello.runtimeconfig.json` บอกว่าโปรแกรมนี้ต้องใช้ .NET Runtime รุ่นไหน\n   - `my-hello.deps.json` เป็นรายการไลบรารีที่โปรแกรมพึ่งพา\n2. `dotnet bin\\Debug\\net10.0\\my-hello.dll` รันได้และได้ผลเหมือน `dotnet run`\n3. `my-hello.exe` ก็รันได้ (ถ้าดับเบิลคลิก หน้าต่างอาจปิดเร็วมากจนมองไม่ทัน เพราะโปรแกรมจบทันที จึงควรรันจากเทอร์มินัล)\n4. **ได้ผลแบบเดิม** เพราะ `.dll` เป็นผลจากการคอมไพล์ *ครั้งล่าสุด* การแก้ `.cs` ไม่ได้เปลี่ยน `.dll` จนกว่าจะ build ใหม่\n   ส่วน `dotnet run` จะ build ให้ก่อนทุกครั้ง จึงเห็นผลใหม่เสมอ\n   (เหมือน Arduino: แก้ sketch แล้วต้องกด Upload ใหม่ ไม่อย่างนั้นบอร์ดก็รันโค้ดเก่า)\n\n---\n\n## ข้อ 7: คำถามความเข้าใจ\n\n**1. IL ต่างจาก machine code อย่างไร และทำไมไม่คอมไพล์ตรง ๆ**\nmachine code ผูกกับ CPU ตระกูลเดียว ส่วน IL เป็นภาษากลางที่ไม่ผูกกับ CPU ใดเลย\nตอนรัน CLR จะใช้ JIT แปลง IL เป็น machine code ของเครื่องนั้น\nข้อดีคือ `.dll` ไฟล์เดียวรันได้หลายระบบปฏิบัติการและหลาย CPU, CLR ตรวจความปลอดภัยและจัดการหน่วยความจำ (GC) ให้ได้ และ JIT ปรับแต่งให้เข้ากับ CPU จริงได้\nส่วน Arduino มีทรัพยากรน้อยมาก (RAM 2 KB บน Uno) จึงต้องคอมไพล์ตรงเป็น machine code ล่วงหน้า ไม่มีที่ให้ runtime อยู่\n\n**2. เพื่อนมีแค่ Runtime**\n- **รันได้** ถ้า Runtime รุ่นตรงกัน (ในที่นี้คือ .NET 10) เพราะ Runtime มี CLR + JIT สำหรับรัน IL อยู่แล้ว\n- **build ใหม่ไม่ได้** เพราะคอมไพเลอร์ Roslyn และคำสั่ง `dotnet build` อยู่ใน **SDK** เท่านั้น\n\n**3. `Console` เป็นส่วนของภาษาไหม**\nไม่ใช่ ภาษา C# มีแค่ไวยากรณ์ (เช่น `;`, `class`, `if`) กับคำสงวนต่าง ๆ\nส่วน `Console` เป็นคลาสใน **BCL (Base Class Library)** ของ .NET อยู่ใน namespace `System`\nเทียบกับ Arduino ได้ว่า `Serial` ก็มาจากไลบรารี Arduino core ไม่ได้มาจากภาษา C++\n","code":"// =============================================================\n// บทที่ 1: Hello World\n// ไฟล์นี้ใช้ \"top-level statements\" คือเขียนคำสั่งไว้บนสุดของไฟล์ได้เลย\n// แล้วคอมไพเลอร์จะห่อเป็น class Program { static void Main() { ... } } ให้เอง\n// =============================================================\n\n// ให้ console ส่งตัวอักษรแบบ UTF-8 เพื่อให้แสดงภาษาไทยได้ (ต้องอยู่บนสุด)\nConsole.OutputEncoding = System.Text.Encoding.UTF8;\n\n// --- 1) WriteLine: แสดงข้อความแล้วขึ้นบรรทัดใหม่ ---\nConsole.WriteLine(\"Hello, World!\");\nConsole.WriteLine(\"สวัสดีชาวโลก!\");\n\n// --- 2) Write: แสดงข้อความแต่ \"ไม่\" ขึ้นบรรทัดใหม่ ---\nConsole.Write(\"A\");\nConsole.Write(\"B\");\nConsole.WriteLine(\"C\");   // ได้ ABC ในบรรทัดเดียว แล้วค่อยขึ้นบรรทัดใหม่\nConsole.WriteLine();      // WriteLine ที่ไม่มีอาร์กิวเมนต์ = บรรทัดว่าง\n\n// --- 3) escape sequence: อักขระพิเศษที่ขึ้นต้นด้วย \\ ---\nConsole.WriteLine(\"ขึ้นบรรทัดใหม่ด้วย \\\\n:\\nบรรทัดที่สอง\");\nConsole.WriteLine(\"แท็บ:\\tชื่อ\\tอายุ\");\nConsole.WriteLine(\"เครื่องหมายคำพูด: เขาพูดว่า \\\"สวัสดี\\\"\");\nConsole.WriteLine(\"ทับกลับ: C:\\\\programming_course\");\n\n/*\n   นี่คือคอมเมนต์หลายบรรทัด\n   คอมไพเลอร์จะข้ามทุกอย่างระหว่าง /* กับ เครื่องหมายปิด\n   ใช้อธิบายโค้ดยาว ๆ หรือปิดโค้ดชั่วคราว\n*/\n\nConsole.WriteLine();\nConsole.WriteLine(\"จบบทที่ 1 แล้ว 🎉\");\n","output":"Hello, World!\r\nสวัสดีชาวโลก!\r\nABC\r\n\r\nขึ้นบรรทัดใหม่ด้วย \\n:\nบรรทัดที่สอง\r\nแท็บ:\tชื่อ\tอายุ\r\nเครื่องหมายคำพูด: เขาพูดว่า \"สวัสดี\"\r\nทับกลับ: C:\\programming_course\r\n\r\nจบบทที่ 1 แล้ว 🎉\r\n"}]};
+
+const $ = (s, el = document) => el.querySelector(s);
+const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const pad = (n) => String(n).padStart(2, "0");
+const lessonById = Object.fromEntries(COURSE.lessons.map((l) => [l.id, l]));
+
+function md(text) {
+  if (window.marked) return marked.parse(text, { gfm: true });
+  return "<pre>" + esc(text) + "</pre>";   // ไม่มีอินเทอร์เน็ต: แสดงข้อความดิบ
+}
+
+// ทำให้โค้ด/ตารางในเนื้อหาอ่านง่าย: ไฮไลต์, ปุ่มคัดลอก, ตารางเลื่อนแนวนอนได้
+function enhance(root) {
+  root.querySelectorAll("pre > code").forEach((code) => {
+    const pre = code.parentElement;
+    const m = (code.className || "").match(/language-(\w+)/);
+    const lang = m ? m[1] : "";
+    if (window.hljs && lang && hljs.getLanguage(lang)) hljs.highlightElement(code);
+    const box = document.createElement("div");
+    box.className = "codebox";
+    pre.replaceWith(box);
+    box.appendChild(pre);
+    const bar = document.createElement("div");
+    bar.className = "lang";
+    const label = { csharp: "C#", powershell: "PowerShell", xml: "XML" }[lang] || "";
+    bar.innerHTML = (label ? `<span>${label}</span>` : "") + `<button class="copy" type="button">คัดลอก</button>`;
+    box.appendChild(bar);
+    bar.querySelector("button").addEventListener("click", (e) => {
+      const btn = e.currentTarget;
+      const done = () => { btn.textContent = "คัดลอกแล้ว"; setTimeout(() => (btn.textContent = "คัดลอก"), 1500); };
+      try {
+        navigator.clipboard.writeText(code.innerText).then(done, () => selectText(code));
+      } catch { selectText(code); }
+    });
+  });
+  root.querySelectorAll("table").forEach((t) => {
+    const w = document.createElement("div");
+    w.className = "tablewrap";
+    t.replaceWith(w);
+    w.appendChild(t);
+  });
+}
+function selectText(el) {
+  const r = document.createRange(); r.selectNodeContents(el);
+  const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+}
+
+function buildToc(doc) {
+  const heads = [...doc.querySelectorAll("h2")];
+  if (heads.length < 4) return "";
+  const items = heads.map((h, i) => `<li><button type="button" data-h="${i}">${esc(h.textContent)}</button></li>`).join("");
+  return `<nav class="toc" aria-label="ในหน้านี้"><p class="toc-title">ในหน้านี้</p><ol>${items}</ol></nav>`;
+}
+
+function renderNav(route) {
+  const start = [["home", "00", "หลักสูตรและวิธีเรียน"], ["setup", "⚙", "ติดตั้งเครื่องมือ"]];
+  $("#nav-start").innerHTML = start.map(([id, n, t]) =>
+    `<li><a href="#${id}"${route === id ? ' aria-current="page"' : ""}><span class="num">${n}</span><span>${t}</span></a></li>`).join("");
+
+  $("#nav-lessons").innerHTML = COURSE.syllabus.map((title, i) => {
+    const id = "lesson" + pad(i + 1);
+    const l = lessonById[id];
+    if (!l) return `<li><span class="locked" title="ยังไม่เปิด"><span class="num">${pad(i + 1)}</span><span>${esc(title)}</span></span></li>`;
+    const base = route.split("-")[0];
+    const cur = (r) => (route === r ? ' aria-current="page"' : "");
+    const sub = base === id ? `<ul class="subnav">
+        <li><a href="#${id}"${cur(id)}>เนื้อหา</a></li>
+        <li><a href="#${id}-code"${cur(id + "-code")}>โค้ดตัวอย่าง</a></li>
+        <li><a href="#${id}-solutions"${cur(id + "-solutions")}>เฉลยแบบฝึกหัด</a></li></ul>` : "";
+    return `<li><a href="#${id}"${base === id ? ' aria-current="page"' : ""}><span class="num">${pad(i + 1)}</span><span>${esc(title)}</span></a>${sub}</li>`;
+  }).join("");
+}
+
+function lessonTabs(l, view) {
+  const t = [["", "เนื้อหา"], ["-code", "โค้ดตัวอย่าง"], ["-solutions", "เฉลยแบบฝึกหัด"]];
+  return `<p class="eyebrow">บทที่ ${pad(l.num)}</p><nav class="tabs" aria-label="ส่วนของบท">` +
+    t.map(([s, n]) => `<a href="#${l.id}${s}"${view === s ? ' aria-current="page"' : ""}>${n}</a>`).join("") + "</nav>";
+}
+
+function pager(prev, next) {
+  const a = (r, cls, small) => r ? `<a class="${cls}" href="#${r[0]}"><small>${small}</small><span>${esc(r[1])}</span></a>` : "";
+  return `<nav class="pager">${a(prev, "prev", "← ก่อนหน้า")}${a(next, "next", "ถัดไป →")}</nav>`;
+}
+
+function render() {
+  let route = (location.hash || "#home").slice(1);
+  const valid = ["home", "setup"].concat(COURSE.lessons.flatMap((l) => [l.id, l.id + "-code", l.id + "-solutions"]));
+  if (!valid.includes(route)) route = "home";
+  renderNav(route);
+
+  const main = $("#main");
+  let html = "";
+  const first = COURSE.lessons[0];
+  if (route === "home") {
+    html = `<article class="page doc">${md(COURSE.home)}</article>` + pager(null, ["setup", "ติดตั้งเครื่องมือ"]);
+  } else if (route === "setup") {
+    html = `<article class="page doc">${md(COURSE.setup)}</article>` +
+      pager(["home", "หลักสูตรและวิธีเรียน"], first ? [first.id, "บทที่ 1: " + first.title] : null);
+  } else {
+    const [id, view = ""] = route.split(/-(.+)/);
+    const l = lessonById[id];
+    const idx = COURSE.lessons.indexOf(l);
+    const next = COURSE.lessons[idx + 1];
+    const v = view ? "-" + view : "";
+    let body;
+    if (v === "-code") {
+      body = `<h1>โค้ดตัวอย่าง: Program.cs</h1>
+        <p class="hint">ไฟล์นี้อยู่ที่ <code>${esc(l.folder)}\\Program.cs</code> ลองพิมพ์ตามเองในโปรเจกต์ของคุณ แล้วรันด้วย <code>dotnet run</code></p>
+        <pre><code class="language-csharp">${esc(l.code)}</code></pre>` +
+        (l.output ? `<h2 class="output-label">ผลลัพธ์เมื่อรัน</h2><pre><code class="language-plaintext">${esc(l.output)}</code></pre>` : "");
+    } else if (v === "-solutions") {
+      body = `<blockquote><p>ลองทำแบบฝึกหัดด้วยตัวเองก่อนเปิดดูเฉลยนะ</p></blockquote>` + md(l.solutions);
+    } else {
+      body = md(l.readme);
+    }
+    html = `<article class="page">${lessonTabs(l, v)}<div class="doc">${body}</div></article>`;
+    const prev = v === "" ? (idx > 0 ? [COURSE.lessons[idx - 1].id, "บทที่ " + (idx) ] : ["setup", "ติดตั้งเครื่องมือ"])
+      : v === "-code" ? [l.id, "เนื้อหาบทที่ " + l.num] : [l.id + "-code", "โค้ดตัวอย่าง"];
+    const nxt = v === "" ? [l.id + "-code", "โค้ดตัวอย่าง"]
+      : v === "-code" ? [l.id + "-solutions", "เฉลยแบบฝึกหัด"]
+      : next ? [next.id, "บทที่ " + next.num + ": " + next.title] : null;
+    html += pager(prev, nxt);
+  }
+  main.innerHTML = html;
+
+  const doc = $(".doc", main) || main;
+  const toc = buildToc(doc);
+  if (toc) {
+    const h1 = doc.querySelector("h1");
+    (h1 || doc.firstChild).insertAdjacentHTML(h1 ? "afterend" : "beforebegin", toc);
+    const heads = [...doc.querySelectorAll("h2")];
+    doc.querySelectorAll(".toc button").forEach((b) =>
+      b.addEventListener("click", () => heads[+b.dataset.h].scrollIntoView()));
+  }
+  enhance(main);
+  if (window.matchMedia("(max-width: 860px)").matches) $("#menu").open = false;
+  window.scrollTo(0, 0);
+}
+
+if (window.matchMedia("(max-width: 860px)").matches) $("#menu").open = false;
+addEventListener("hashchange", render);
+render();
+</script>

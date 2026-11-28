@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk.WebAssembly">
+
+  <!--
+    คอมไพเลอร์ C# ที่รันในเบราว์เซอร์ (WebAssembly)
+    เกมเรียกเมธอด Runner.CompileAndRun ผ่าน JavaScript เพื่อคอมไพล์และรันโค้ดของผู้เล่น
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <!-- Roslyn ใช้ reflection เยอะ ถ้าตัด (trim) โค้ดทิ้งจะพัง -->
+    <PublishTrimmed>false</PublishTrimmed>
+    <InvariantGlobalization>true</InvariantGlobalization>
+    <WasmEnableThreads>false</WasmEnableThreads>
+    <!-- ให้ error ตอนรันแสดงข้อความเต็ม เช่น "Index was outside the bounds of the array." -->
+    <UseSystemResourceKeys>false</UseSystemResourceKeys>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.CodeAnalysis.CSharp" Version="5.12.0" />
+  </ItemGroup>
+
+  <!--
+    reference assemblies: "สารบัญ" ของ BCL ที่คอมไพเลอร์ต้องใช้ตรวจว่า Console, List<T> ฯลฯ มีอยู่จริง
+    ฝังไว้ใน .dll ของเราเพราะในเบราว์เซอร์ไม่มีดิสก์ให้อ่าน
+  -->
+  <PropertyGroup>
+    <RefPackDir>$(NetCoreTargetingPackRoot)\Microsoft.NETCore.App.Ref\$(BundledNETCoreAppPackageVersion)\ref\net10.0\</RefPackDir>
+  </PropertyGroup>
+  <ItemGroup>
+    <EmbeddedResource Include="$(RefPackDir)System.Runtime.dll;$(RefPackDir)System.Console.dll;$(RefPackDir)System.Collections.dll;$(RefPackDir)System.Collections.Concurrent.dll;$(RefPackDir)System.Linq.dll;$(RefPackDir)System.Threading.dll;$(RefPackDir)System.Memory.dll;$(RefPackDir)System.Text.RegularExpressions.dll;$(RefPackDir)System.Runtime.Extensions.dll;$(RefPackDir)System.Threading.Tasks.dll;$(RefPackDir)System.IO.dll;$(RefPackDir)System.Text.Encoding.Extensions.dll" LogicalName="ref/%(Filename)%(Extension)" />
+  </ItemGroup>
+
+</Project>
