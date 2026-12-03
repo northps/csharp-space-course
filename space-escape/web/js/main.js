@@ -3,6 +3,7 @@ import { World } from "./world.js";
 import { Compiler } from "./compiler.js";
 import { Net, randomRoomCode } from "./net.js";
 import { Editor, judge } from "./editor.js";
+import { Voice } from "./voice.js";
 import { LEVELS } from "./levels/index.js";
 
 const $ = (s) => document.querySelector(s);
@@ -35,6 +36,30 @@ editor = new Editor($("#editor"), {
     queueCodeSync(id, code);
   },
   onClose: closeEditor,
+});
+
+// ---------------- คุยเสียง ----------------
+const voice = new Voice(net, {
+  onError: (msg) => toast(msg),
+  onChange: (v) => {
+    document.querySelectorAll(".mic-btn").forEach((b) => {
+      b.hidden = !v.available;
+      b.disabled = v.busy;
+      b.textContent = v.busy ? "รออนุญาตไมค์…" : v.on ? "🎙 ไมค์เปิดอยู่" : "🔇 เปิดไมค์";
+      b.setAttribute("aria-pressed", v.on);
+      b.classList.toggle("talking", v.talking);
+    });
+    document.querySelectorAll(".mic-partner").forEach((el) => {
+      el.hidden = !v.partnerOn;
+      el.textContent = `🔊 ${partner ? partner.name : "เพื่อน"}`;
+      el.classList.toggle("talking", v.partnerTalking);
+    });
+  },
+});
+document.querySelectorAll(".mic-btn").forEach((b) => b.addEventListener("click", () => { b.blur(); voice.toggle(); }));
+addEventListener("keydown", (e) => {
+  // ใช้ได้เฉพาะตอนเดิน ไม่อย่างนั้นพิมพ์ตัว v ในโค้ดแล้วไมค์จะเปิดเอง
+  if (e.code === "KeyV" && !e.repeat && !e.ctrlKey && !e.metaKey && world.controlsEnabled && voice.state.available) voice.toggle();
 });
 
 // ---------------- lobby ----------------
@@ -213,6 +238,8 @@ net.on("peer-open", () => {
 });
 net.on("hello", ({ name }) => {
   // โฮสต์: เพื่อนเข้ามา ส่งสถานะห้องทั้งหมดให้
+  voice.reset();
+  voice.setAvailable(true);
   partner = { name, slot: 1, focus: null };
   world.ensureRemote(name, COLORS[1]);
   if (game) {
@@ -224,6 +251,7 @@ net.on("hello", ({ name }) => {
 });
 net.on("sync", ({ state, host }) => {
   // เพื่อน: ได้สถานะห้องจากโฮสต์
+  voice.setAvailable(true);
   partner = { name: host.name, slot: 0, focus: null };
   world.ensureRemote(host.name, COLORS[0]);
   setRoomBadge($("#room").textContent + ` · กับ ${host.name}`);
@@ -248,6 +276,8 @@ net.on("run", ({ id, code, result, verdict, by }) => {
   recordRun(id, code, result, verdict, by);
 });
 net.on("peer-close", () => {
+  voice.reset();
+  voice.setAvailable(false);
   if (partner) toast(`${partner.name} หลุดการเชื่อมต่อ` + (net.isHost ? " (รอให้เข้ามาใหม่ด้วยรหัสเดิมได้)" : ""));
   partner = null;
   world.removeRemote();
@@ -299,7 +329,7 @@ function onLevelComplete() {
 $("#complete-stay").addEventListener("click", () => { $("#complete").hidden = true; world.setControls(true); });
 
 // สำหรับดีบักใน DevTools: __ns7.world, __ns7.game()
-window.__ns7 = { world, game: () => game, openEditor };
+window.__ns7 = { world, game: () => game, openEditor, voice, net };
 
 // เมนูเลือกด่าน
 $("#level").innerHTML = LEVELS.map((l) => `<option value="${l.id}">${l.title} (${l.lessonTitle})</option>`).join("");

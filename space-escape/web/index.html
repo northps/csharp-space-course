@@ -44,7 +44,7 @@
       <p id="lobby-status" class="muted" aria-live="polite"></p>
       <p id="lobby-error" class="error" aria-live="assertive"></p>
     </form>
-    <p class="controls"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> เดิน · คลิกจอแล้วขยับเมาส์เพื่อมอง · <kbd>E</kbd> ใช้เทอร์มินัล · <kbd>Esc</kbd> ปล่อยเมาส์/ปิดหน้าต่างโค้ด</p>
+    <p class="controls"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> เดิน · คลิกจอแล้วขยับเมาส์เพื่อมอง · <kbd>E</kbd> ใช้เทอร์มินัล · <kbd>V</kbd> เปิด/ปิดไมค์ · <kbd>Esc</kbd> ปล่อยเมาส์/ปิดหน้าต่างโค้ด</p>
     <p id="compiler-status" class="compiler-status" data-state="loading">กำลังโหลดคอมไพเลอร์ C#…</p>
   </div>
 </section>
@@ -61,6 +61,12 @@
   <div id="flash"></div>
 </section>
 
+<!-- คุยเสียง (แสดงเมื่อมีเพื่อนอยู่ในห้อง) -->
+<div class="voice">
+  <span class="mic-partner" hidden></span>
+  <button type="button" class="mic-btn small" aria-pressed="false" title="เปิด/ปิดไมค์ (V)" hidden>🔇 เปิดไมค์</button>
+</div>
+
 <!-- หน้าต่างเขียนโค้ด -->
 <section id="editor" hidden aria-label="เทอร์มินัล">
   <div class="ed-window">
@@ -68,6 +74,8 @@
       <h2 id="ed-title"></h2>
       <span id="ed-status" class="pill todo">ยังไม่ผ่าน</span>
       <span id="ed-partner" class="partner" hidden></span>
+      <span class="mic-partner" hidden></span>
+      <button type="button" class="mic-btn small" aria-pressed="false" hidden>🔇 เปิดไมค์</button>
       <button id="ed-close" type="button" class="ghost" aria-label="ปิด">ปิด (Esc)</button>
     </header>
     <div class="ed-body">

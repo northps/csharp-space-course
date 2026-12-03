@@ -41,6 +41,7 @@ export class Net {
     return new Promise((resolve, reject) => {
       if (typeof Peer === "undefined") { reject(new Error("โหลดระบบออนไลน์ไม่สำเร็จ (ตรวจอินเทอร์เน็ต)")); return; }
       this.peer = new Peer(PREFIX + code);
+      this.peer.on("call", (call) => this.emit("call", call));
       this.peer.on("open", () => resolve(code));
       this.peer.on("connection", (conn) => this.attach(conn));
       this.peer.on("error", (e) => {
@@ -57,6 +58,7 @@ export class Net {
     return new Promise((resolve, reject) => {
       if (typeof Peer === "undefined") { reject(new Error("โหลดระบบออนไลน์ไม่สำเร็จ (ตรวจอินเทอร์เน็ต)")); return; }
       this.peer = new Peer();
+      this.peer.on("call", (call) => this.emit("call", call));
       const timer = setTimeout(() => reject(new Error("หาห้องไม่เจอ ตรวจรหัสอีกครั้ง หรือให้เพื่อนสร้างห้องใหม่")), 15000);
       this.peer.on("open", () => {
         const conn = this.peer.connect(PREFIX + code.toUpperCase(), { reliable: true });
