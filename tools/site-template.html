@@ -311,9 +311,10 @@ function render() {
     const v = view ? "-" + view : "";
     let body;
     if (v === "-code") {
-      body = `<h1>โค้ดตัวอย่าง: Program.cs</h1>
-        <p class="hint">ไฟล์นี้อยู่ที่ <code>${esc(l.folder)}\\Program.cs</code> ลองพิมพ์ตามเองในโปรเจกต์ของคุณ แล้วรันด้วย <code>dotnet run</code></p>
-        <pre><code class="language-csharp">${esc(l.code)}</code></pre>` +
+      body = `<h1>โค้ดตัวอย่าง</h1>
+        <p class="hint">อยู่ในโฟลเดอร์ <code>${esc(l.folder)}</code> ลองพิมพ์ตามเองในโปรเจกต์ของคุณ แล้วรันด้วย <code>dotnet run</code></p>
+        ${l.code.map((f) => `<h2 class="output-label">${esc(f.name)}</h2><pre><code class="language-csharp">${esc(f.text)}</code></pre>`).join("")}` +
+        (l.input ? `<h2 class="output-label">ข้อมูลที่พิมพ์เข้าไป</h2><pre><code class="language-plaintext">${esc(l.input)}</code></pre>` : "") +
         (l.output ? `<h2 class="output-label">ผลลัพธ์เมื่อรัน</h2><pre><code class="language-plaintext">${esc(l.output)}</code></pre>` : "");
     } else if (v === "-solutions") {
       body = `<blockquote><p>ลองทำแบบฝึกหัดด้วยตัวเองก่อนเปิดดูเฉลยนะ</p></blockquote>` + md(l.solutions);
