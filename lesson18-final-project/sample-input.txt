@@ -1,0 +1,11 @@
+status
+repair engine 60
+repair warp 5
+repair oxygen ten
+scan
+save
+repair oxygen 40
+load
+status
+repair oxygen 40
+repair airlock 15

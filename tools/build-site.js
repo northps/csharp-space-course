@@ -28,6 +28,7 @@ const LESSONS = [
   { id: "lesson15", num: 15, folder: "lesson15-collections-linq", title: "Collections และ LINQ" },
   { id: "lesson16", num: 16, folder: "lesson16-files", title: "ไฟล์" },
   { id: "lesson17", num: 17, folder: "lesson17-async", title: "พื้นฐาน async" },
+  { id: "lesson18", num: 18, folder: "lesson18-final-project", title: "โปรเจกต์สุดท้าย" },
 ];
 
 // รายชื่อบททั้งหมดตามหลักสูตร (ใช้ทำเมนู)

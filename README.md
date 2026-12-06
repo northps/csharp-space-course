@@ -65,6 +65,5 @@ dotnet run
 | 15 | [Collections และ LINQ](lesson15-collections-linq/README.md) | `Dictionary`, `HashSet`, `Where`, `Select`, lambda | ✅ พร้อมเรียน |
 | 16 | [ไฟล์ (Files)](lesson16-files/README.md) | อ่าน/เขียนไฟล์ข้อความ, `using`, path | ✅ พร้อมเรียน |
 | 17 | [พื้นฐาน async](lesson17-async/README.md) | `async`/`await`, `Task`, ทำไมโปรแกรมต้องไม่ "ค้าง" | ✅ พร้อมเรียน |
-| 18 | โปรเจกต์สุดท้าย | รวมทุกบทเป็นแอปเล็ก ๆ หนึ่งตัว | ⏳ |
+| 18 | [โปรเจกต์สุดท้าย](lesson18-final-project/README.md) | รวมทุกบทเป็นแอปเล็ก ๆ หนึ่งตัว | ✅ พร้อมเรียน |
 
-⏳ = กำลังจัดทำ
