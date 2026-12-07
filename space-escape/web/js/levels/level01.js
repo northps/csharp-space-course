@@ -65,6 +65,8 @@ export default {
         <p>ผลลัพธ์ต้องเป็น <code>CODE A: "รหัส"</code> เช่น ถ้ารหัสคือ ZZZZ ต้องแสดง <code>CODE A: "ZZZZ"</code></p>`,
       expected: (s) => `CODE A: "${s.codeA}"`,
       hideExpected: true,
+      example: 'CODE A: "ZZZZ"',
+      wrongHint: "รหัสจริงเขียนอยู่บนผนังด้านซ้ายของห้อง (ต้องกู้ไฟก่อนจึงจะมองเห็น)",
       starter: "// ล็อกประตู A\n\n",
       hints: [
         "เครื่องหมาย \" ในข้อความต้องเขียนเป็น \\\" (escape sequence)",
@@ -80,6 +82,7 @@ export default {
         <p>ข้อบังคับ: ต้องใช้ <code>\\t</code> ในโค้ดเพื่อสร้างแท็บ</p>`,
       expected: (s) => `PATH: C:\\NS7\\CRYO\nKEY:\t${s.codeB}`,
       hideExpected: true,
+      wrongHint: "รหัสจริงเขียนอยู่บนผนังด้านขวาของห้อง (ต้องกู้ไฟก่อนจึงจะมองเห็น)",
       require: (code) => (/\\t/.test(code) ? null : "ต้องใช้ \\t ในโค้ดเพื่อสร้างแท็บ"),
       starter: "// ล็อกประตู B\n\n",
       hints: [

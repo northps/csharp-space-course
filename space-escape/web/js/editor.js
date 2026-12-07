@@ -247,11 +247,26 @@ export class Editor {
             else if (l.expected === undefined) html += `<li class="no">✘ บรรทัด ${i + 1}: มีบรรทัดเกินมา <code>${esc(visible(l.actual))}</code></li>`;
             else {
               const showExp = !this.def.hideExpected;
+              let why = "";
+              if (!showExp) {
+                // ไม่เฉลยคำตอบ แต่บอกว่าผิดที่ "ส่วนหัว" หรือ "ค่า" เพื่อให้รู้ว่าต้องแก้อะไร
+                const head = (x) => (x.match(/^[^:]*:\s*/) || [""])[0];
+                const h = head(l.expected);
+                why = h && head(l.actual) === h
+                  ? `<div class="help">ส่วนหัว <code>${esc(visible(h.trimEnd()))}</code> ถูกแล้ว แต่ค่าหลังเครื่องหมาย : ยังไม่ตรง</div>`
+                  : `<div class="help">รูปแบบยังไม่ตรง ตรวจตัวสะกด ตัวพิมพ์เล็ก/ใหญ่ เว้นวรรค และเครื่องหมาย :</div>`;
+              }
               html += `<li class="no">✘ บรรทัด ${i + 1} ไม่ตรง: ได้ <code>${esc(visible(l.actual))}</code>` +
-                (showExp ? ` แต่ต้องเป็น <code>${esc(visible(l.expected))}</code>` : "") + `</li>`;
+                (showExp ? ` แต่ต้องเป็น <code>${esc(visible(l.expected))}</code>` : "") + why + `</li>`;
             }
           });
           html += "</ol>";
+          // ผู้เล่นใช้ตัวเลขตัวอย่างจากโจทย์แทนค่าจริงในห้อง
+          if (this.def.example && normalize(result.output || "") === normalize(this.def.example)) {
+            html += `<p class="bad">✘ ผลลัพธ์นี้ตรงกับ<strong>ตัวอย่างในโจทย์</strong> ซึ่งไม่ใช่ค่าจริง ${esc(this.def.wrongHint || "")}</p>`;
+          } else if (this.def.wrongHint && verdict.lines.some((l) => !l.ok)) {
+            html += `<p class="muted">💡 ${esc(this.def.wrongHint)}</p>`;
+          }
           if (verdict.requireMsg) html += `<p class="bad">✘ ${esc(verdict.requireMsg)}</p>`;
           html += `<p class="muted">⇥ = แท็บ, · = ช่องว่างท้ายบรรทัด</p>`;
         }

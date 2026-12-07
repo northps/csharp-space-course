@@ -46,11 +46,14 @@ export default {
           <li>ออกซิเจนสำรอง (%) → เก็บใน <code>double</code></li>
           <li>ระบบกรองอากาศทำงานหรือไม่ → เก็บใน <code>bool</code></li>
         </ul>
-        <p>แล้วแสดงผล 3 บรรทัดตามรูปแบบนี้ (ตัวเลขเป็นตัวอย่าง)</p>
+        <p>แล้วแสดงผล 3 บรรทัดตามรูปแบบนี้</p>
         <pre class="expected">WATER: 40\nOXYGEN: 61.3\nFILTER: False</pre>
+        <p class="note">⚠ ตัวเลขข้างบนเป็นแค่ <strong>ตัวอย่างรูปแบบ</strong> ค่าจริงสุ่มใหม่ทุกห้อง ต้องเดินไปอ่านจากป้ายในห้องเอง</p>
         <p>สังเกต: C# แสดงค่า <code>bool</code> เป็น <code>True</code> หรือ <code>False</code> (ขึ้นต้นด้วยตัวพิมพ์ใหญ่)</p>`,
       expected: (s) => `WATER: ${s.water}\nOXYGEN: ${s.oxygen}\nFILTER: ${s.filter ? "True" : "False"}`,
       hideExpected: true,
+      example: "WATER: 40\nOXYGEN: 61.3\nFILTER: False",
+      wrongHint: "ค่าจริงอยู่บนป้ายที่ลังน้ำดื่ม (ซ้าย) ลังออกซิเจน (ขวา) และลังระบบกรองอากาศ (ขวาใกล้ประตู) ป้ายที่เขียนว่า \"ทำงาน\" หมายถึง true",
       require: (code) =>
         need(code, /\bint\s+\w+\s*=/, "ต้องประกาศตัวแปรชนิด int สำหรับจำนวนถังน้ำ") ||
         need(code, /\bdouble\s+\w+\s*=/, "ต้องประกาศตัวแปรชนิด double สำหรับออกซิเจน") ||
@@ -71,9 +74,12 @@ export default {
           <li><code>ROUND:</code> ปัดเศษให้ใกล้ที่สุดก่อน แล้วค่อยแปลงเป็น <code>int</code></li>
         </ul>
         <p>ตัวอย่าง ถ้าค่าคือ 1999.7 ต้องได้ <code>CUT: 1999</code> และ <code>ROUND: 2000</code></p>
+        <p class="note">⚠ ตัวเลขข้างบนเป็นแค่ <strong>ตัวอย่างรูปแบบ</strong> ค่าจริงสุ่มใหม่ทุกห้อง ต้องเดินไปอ่านจากป้ายในห้องเอง</p>
         <p>ข้อบังคับ: ต้องใช้ <code>(int)</code> ในโค้ด</p>`,
       expected: (s) => `CUT: ${Math.trunc(s.kcal)}\nROUND: ${Math.round(s.kcal)}`,
       hideExpected: true,
+      example: "CUT: 1999\nROUND: 2000",
+      wrongHint: "ค่าพลังงานจริงอยู่บนป้ายที่กองลังอาหารกลางห้อง",
       require: (code) =>
         need(code, /\bdouble\s+\w+\s*=/, "ต้องเก็บค่าพลังงานไว้ในตัวแปรชนิด double ก่อน") ||
         need(code, /\(\s*int\s*\)/, "ต้องใช้ (int) เพื่อแปลง double เป็น int"),
@@ -127,9 +133,12 @@ export default {
           <li><code>SUM:</code> แปลงทั้งสองส่วนเป็นตัวเลขแล้วบวกกัน</li>
         </ul>
         <p>ตัวอย่าง ถ้ารหัสคือ "30" กับ "12" ต้องได้ <code>JOIN: 3012</code> และ <code>SUM: 42</code></p>
+        <p class="note">⚠ ตัวเลขข้างบนเป็นแค่ <strong>ตัวอย่างรูปแบบ</strong> ค่าจริงสุ่มใหม่ทุกห้อง ต้องเดินไปอ่านจากป้ายในห้องเอง</p>
         <p>ข้อบังคับ: ต้องใช้ <code>int.Parse</code></p>`,
       expected: (s) => `JOIN: ${s.codeL}${s.codeR}\nSUM: ${s.codeL + s.codeR}`,
       hideExpected: true,
+      example: "JOIN: 3012\nSUM: 42",
+      wrongHint: "รหัสจริงอยู่บนป้ายที่ผนังซ้ายและผนังขวาใกล้ประตู ต่อข้อความโดยเอาส่วนซ้ายขึ้นก่อน",
       require: (code) =>
         need(code, /\bstring\s+\w+\s*=/, "ต้องเก็บรหัสในตัวแปรชนิด string") ||
         need(code, /int\.Parse\s*\(/, "ต้องใช้ int.Parse เพื่อแปลงข้อความเป็นตัวเลข"),
