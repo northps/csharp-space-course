@@ -179,13 +179,14 @@ export class World {
     };
     remote.setName(name);
     g.visible = false;
-    this.updaters.push((dt) => {
+    this.remoteUpdater = (dt) => {
       g.position.lerp(target.pos, Math.min(1, dt * 10));
       let d = target.yaw - g.rotation.y;
       d = Math.atan2(Math.sin(d), Math.cos(d));
       g.rotation.y += d * Math.min(1, dt * 10);
       tag.mesh.quaternion.copy(this.camera.quaternion);
-    });
+    };
+    this.updaters.push(this.remoteUpdater);
     this.remote = remote;
     return remote;
   }
@@ -193,6 +194,32 @@ export class World {
   removeRemote() {
     if (!this.remote) return;
     this.remote.group.visible = false;
+  }
+
+  /** ล้างฉากของด่านเดิมทิ้งทั้งหมด (เก็บตัวละครของเพื่อนไว้) เพื่อสร้างด่านใหม่โดยไม่ต้องโหลดหน้าใหม่ */
+  clearLevel() {
+    const keep = this.remote ? this.remote.group : null;
+    const shared = new Set(Object.values(this.mat));
+    for (const obj of [...this.scene.children]) {
+      if (obj === keep) continue;
+      this.scene.remove(obj);
+      obj.traverse((o) => {
+        o.geometry?.dispose?.();
+        for (const m of [].concat(o.material || [])) {
+          if (shared.has(m)) continue;
+          m.map?.dispose?.();
+          m.dispose?.();
+        }
+      });
+    }
+    this.colliders = [];
+    this.interactables = [];
+    this.triggers = [];
+    this.updaters = this.remoteUpdater ? [this.remoteUpdater] : [];
+    this.ceilingStrips = [];
+    this.keys = {};
+    this.player.pitch = 0;
+    if (this.focused) { this.focused = null; this.onFocusChange(null); }
   }
 
   // ---------------- loop ----------------

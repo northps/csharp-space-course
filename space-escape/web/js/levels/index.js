@@ -1,4 +1,7 @@
 // รายชื่อด่านทั้งหมด เพิ่มด่านใหม่ที่นี่เมื่อเรียนบทใหม่
 import level01 from "./level01.js";
+import level02 from "./level02.js";
+import level03 from "./level03.js";
+import level04 from "./level04.js";
 
-export const LEVELS = [level01];
+export const LEVELS = [level01, level02, level03, level04];

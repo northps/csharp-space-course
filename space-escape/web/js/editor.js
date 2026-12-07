@@ -15,18 +15,54 @@ const ERROR_HELP = {
   CS1525: "เจอสัญลักษณ์ที่ไม่ควรอยู่ตรงนี้ ดูบรรทัดนี้กับบรรทัดก่อนหน้า",
   CS1003: "ไวยากรณ์ผิด คาดว่าจะเจอสัญลักษณ์อื่นตรงนี้",
   CS1039: "ข้อความแบบ @\"...\" ยังไม่ได้ปิด",
-  CS0029: "ชนิดข้อมูลไม่ตรงกัน แปลงค่าไม่ได้",
-  CS0165: "ใช้ตัวแปรที่ยังไม่ได้กำหนดค่า",
+  CS0029: "ชนิดข้อมูลไม่ตรงกัน เช่น นำข้อความ (string) ไปใส่ตัวแปร int ตรง ๆ ไม่ได้ ต้องแปลงด้วย int.Parse ก่อน",
+  CS0165: "ใช้ตัวแปรที่ยังไม่ได้กำหนดค่า ต้องกำหนดค่าให้ก่อนนำไปใช้",
+  CS0266: "แปลงชนิดนี้อัตโนมัติไม่ได้เพราะข้อมูลอาจหาย (เช่น double เป็น int) ต้อง cast เอง เช่น (int)ค่า",
+  CS0131: "ด้านซ้ายของ = ต้องเป็นตัวแปร ค่าคงที่ (const) แก้ค่าไม่ได้",
+  CS0128: "ประกาศตัวแปรชื่อนี้ซ้ำ ใช้ชื่ออื่น หรือกำหนดค่าใหม่โดยไม่ต้องเขียนชนิดซ้ำ",
+  CS0019: "ใช้ตัวดำเนินการนี้กับข้อมูลสองชนิดนี้ไม่ได้ ตรวจชนิดของค่าทั้งสองข้าง",
+  CS0023: "ใช้ตัวดำเนินการนี้กับข้อมูลชนิดนี้ไม่ได้ (เช่น ! ใช้ได้กับ bool เท่านั้น)",
+  CS1501: "เมธอดนี้ไม่รับอาร์กิวเมนต์จำนวนเท่านี้ (เช่น Math.Max รับได้ครั้งละ 2 ค่า)",
+  CS1503: "ชนิดของค่าที่ส่งให้เมธอดไม่ตรงกับที่เมธอดต้องการ",
+  CS1620: "อาร์กิวเมนต์นี้ต้องเขียน out นำหน้า เช่น int.TryParse(text, out int value)",
 };
 
 const visible = (s) => s.replace(/\t/g, "⇥").replace(/ +$/g, (m) => "·".repeat(m.length));
 const normalize = (s) => s.replace(/\r\n/g, "\n").replace(/\n+$/, "");
 
-/** ตรวจผลการรันเทียบกับคำตอบของเทอร์มินัล */
+/**
+ * ชุดทดสอบของเทอร์มินัล [{ label, stdin, vars, expected }]
+ * - ไม่มี tests: ตรวจชุดเดียวกับ expected (แบบด่าน 1)
+ * - vars: เกมจะแก้ค่าในบรรทัดประกาศตัวแปรชื่อนั้น (ค่าเซนเซอร์) ก่อนรัน เพื่อดูว่าโปรแกรมคำนวณจริง ไม่ได้พิมพ์คำตอบตายตัว
+ * - stdin: ข้อความที่ป้อนให้ Console.ReadLine ทีละบรรทัด
+ */
+export function testsFor(def, levelState) {
+  if (def.tests) return def.tests(levelState);
+  return [{ label: "", stdin: "", expected: def.expected(levelState) }];
+}
+
+const literal = (v) => (typeof v === "string" ? JSON.stringify(v) : String(v));
+
+/** ใส่ค่าเซนเซอร์ลงในโค้ด คืน { code, missing } (missing = ชื่อตัวแปรที่หาบรรทัดประกาศไม่เจอ) */
+export function prepareCode(code, vars) {
+  let out = code;
+  for (const [name, value] of Object.entries(vars || {})) {
+    const re = new RegExp(`(\\b(?:int|long|double|decimal|bool|string|var)\\s+${name}\\s*=\\s*)[^;\\n]*;`);
+    if (!re.test(out)) return { code, missing: name };
+    out = out.replace(re, (_, head) => `${head}${literal(value)};`);
+  }
+  return { code: out, missing: null };
+}
+
+/** ตรวจผลการรันเทียบกับคำตอบของเทอร์มินัล (ชุดเดียว) */
 export function judge(def, levelState, code, result) {
+  return judgeOutput(def, def.expected(levelState), code, result);
+}
+
+export function judgeOutput(def, expectedText, code, result) {
   const v = { pass: false, compileOk: result.ok, runtimeError: result.runtimeError, lines: [], requireMsg: null };
   if (!result.ok || result.runtimeError) return v;
-  const expected = normalize(def.expected(levelState));
+  const expected = normalize(expectedText);
   const actual = normalize(result.output || "");
   const eL = expected.split("\n"), aL = actual === "" ? [] : actual.split("\n");
   for (let i = 0; i < Math.max(eL.length, aL.length); i++) {
@@ -88,7 +124,9 @@ export class Editor {
     const brief = typeof def.brief === "function" ? def.brief(info.levelState, info.lit) : def.brief;
     let expectedHtml = "";
     if (!def.hideExpected) {
-      expectedHtml = `<p class="label">ผลลัพธ์ที่ต้องการ</p><pre class="expected">${esc(def.expected(info.levelState))}</pre>`;
+      const sample = testsFor(def, info.levelState)[0];
+      if (sample.stdin) expectedHtml += `<p class="label">ตัวอย่าง input (ชุดที่ 1)</p><pre class="expected">${esc(sample.stdin.replace(/\n$/, ""))}</pre>`;
+      expectedHtml += `<p class="label">ผลลัพธ์ที่ต้องการ${def.tests ? " (ชุดที่ 1)" : ""}</p><pre class="expected">${esc(sample.expected)}</pre>`;
     }
     $("#ed-brief", this.root).innerHTML = brief + expectedHtml;
     $("#ed-lesson", this.root).href = info.lessonLink;
@@ -187,14 +225,22 @@ export class Editor {
         html += `<ul class="diags warn">` + warns.map((d) =>
           `<li><button type="button" data-line="${d.line}" data-col="${d.col}">บรรทัด ${d.line}</button> <code>${d.id}</code> ${esc(d.message)}</li>`).join("") + "</ul>";
       }
-      html += `<p class="label">หน้าจอของโปรแกรม (output)</p><pre class="output">${esc(visible(result.output || "")) || '<span class="muted">(ไม่มีอะไรแสดงออกมา)</span>'}</pre>`;
+      const tests = verdict?.tests?.length > 1 ? verdict.tests : null;
+      const shown = tests ? tests[verdict.shown ?? 0] : null;
+      if (tests) {
+        html += `<p class="label">ตรวจกับข้อมูลทดสอบ ${tests.length} ชุด</p><ul class="tests">` +
+          tests.map((t, i) => `<li class="${t.pass ? "ok" : t.ran ? "no" : "skip"}">${t.pass ? "✔" : t.ran ? "✘" : "–"} ชุดที่ ${i + 1}${t.label ? `: ${esc(t.label)}` : ""}</li>`).join("") +
+          `</ul>`;
+      }
+      if (shown?.stdin) html += `<p class="label">input ที่ป้อนให้ (ชุดที่ ${verdict.shown + 1})</p><pre class="output">${esc(shown.stdin.replace(/\n$/, "")) || '<span class="muted">(ว่าง: ReadLine() ได้ null)</span>'}</pre>`;
+      html += `<p class="label">หน้าจอของโปรแกรม (output)${tests ? ` ชุดที่ ${verdict.shown + 1}` : ""}</p><pre class="output">${esc(visible(result.output || "")) || '<span class="muted">(ไม่มีอะไรแสดงออกมา)</span>'}</pre>`;
       if (result.runtimeError) {
         html += `<p class="bad">✘ โปรแกรมพังระหว่างรัน (runtime error)</p><pre class="output bad">${esc(result.runtimeError)}</pre>`;
       } else if (verdict) {
         if (verdict.pass) {
           html += `<p class="good">✔ ถูกต้อง! ${esc(this.def.title)} กลับมาทำงานแล้ว</p>`;
         } else {
-          html += `<p class="label">ตรวจทีละบรรทัด</p><ol class="check">`;
+          html += `<p class="label">ตรวจทีละบรรทัด${tests ? ` (ชุดที่ ${verdict.shown + 1})` : ""}</p><ol class="check">`;
           verdict.lines.forEach((l, i) => {
             if (l.ok) html += `<li class="ok">✔ บรรทัด ${i + 1} ตรง</li>`;
             else if (l.actual === undefined) html += `<li class="no">✘ บรรทัด ${i + 1}: ยังขาดบรรทัดนี้</li>`;

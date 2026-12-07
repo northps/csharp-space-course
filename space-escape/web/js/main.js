@@ -2,7 +2,7 @@
 import { World } from "./world.js";
 import { Compiler } from "./compiler.js";
 import { Net, randomRoomCode } from "./net.js";
-import { Editor, judge } from "./editor.js";
+import { Editor, testsFor, prepareCode, judgeOutput } from "./editor.js";
 import { Voice } from "./voice.js";
 import { LEVELS } from "./levels/index.js";
 
@@ -119,12 +119,23 @@ function freshState(def) {
   return { levelId: def.id, level: def.makeState(), terminals, complete: false };
 }
 
+let started = false;
 function loadLevel(levelId, incomingState) {
   const def = LEVELS.find((l) => l.id === levelId) || LEVELS[0];
-  if (game) { location.reload(); return; }  // เปลี่ยนด่านกลางทาง: โหลดหน้าใหม่ง่ายสุด
   const state = incomingState || freshState(def);
+  if (game) {
+    // เปลี่ยนด่านกลางทาง: ล้างฉากเดิมแล้วสร้างด่านใหม่ (การเชื่อมต่อกับเพื่อนและไมค์ยังอยู่)
+    if (editor.isOpen) closeEditor();
+    $("#complete").hidden = true;
+    $("#ending").hidden = true;
+    sayQueue = [];
+    clearTimeout(sayTimer);
+    saying = false;
+    world.clearLevel();
+  }
   const built = def.build(world, { onLevelComplete });
   game = { def, built, state };
+  if (partner) partner.focus = null;
 
   const sp = def.spawn[me.slot] || def.spawn[0];
   world.player.pos.set(sp.x, 0, sp.z);
@@ -142,9 +153,30 @@ function loadLevel(levelId, incomingState) {
   $("#level-title").textContent = def.title;
   world.setControls(true);
   world.resize();
-  world.start();
   say(def.intro);
-  setInterval(sendPose, 80);
+  if (!started) {
+    started = true;
+    world.start();
+    setInterval(sendPose, 80);
+  }
+}
+
+/** ไปด่านถัดไป: โฮสต์ (หรือคนเล่นคนเดียว) เป็นคนสร้างสถานะใหม่แล้วส่งให้เพื่อน ส่วนเพื่อนขอให้โฮสต์ย้ายด่าน */
+function nextLevelDef() {
+  const i = LEVELS.indexOf(game.def);
+  return i >= 0 && i + 1 < LEVELS.length ? LEVELS[i + 1] : null;
+}
+function advanceLevel() {
+  const next = nextLevelDef();
+  if (!next) return;
+  if (net.connected && !net.isHost) {
+    net.send("advance", { from: game.def.id });
+    $("#complete-next").disabled = true;
+    $("#complete-next").textContent = "กำลังรอโฮสต์…";
+    return;
+  }
+  loadLevel(next.id, null);
+  if (net.connected) net.send("sync", { state: game.state, host: { name: me.name } });
 }
 
 function applyState(prev) {
@@ -199,8 +231,38 @@ function closeEditor() {
 
 async function runCode(id, code) {
   const def = game.def.terminals.find((t) => t.id === id);
-  const result = await compiler.compile(code, "");
-  const verdict = judge(def, game.state.level, code, result);
+  const levelState = game.state.level;
+  const tests = testsFor(def, levelState);
+  const outputOnly = { ...def, require: null };   // ตรวจผลลัพธ์ทีละชุด แล้วค่อยตรวจข้อบังคับ (require) ครั้งเดียวตอนท้าย
+  const requireMsg = def.require ? def.require(code) : null;
+  const runs = [];
+  let result = null, verdict = null, missing = null;
+  for (const t of tests) {
+    const prep = prepareCode(code, t.vars);
+    if (prep.missing) { missing = prep.missing; break; }
+    const r = await compiler.compile(prep.code, t.stdin || "");
+    const v = judgeOutput(outputOnly, t.expected, code, r);
+    runs.push({ r, v });
+    if (!r.ok || r.timeout) break;   // คอมไพล์ไม่ผ่าน/ลูปไม่จบ: ชุดอื่นก็จะเป็นแบบเดียวกัน ไม่ต้องรันต่อ
+  }
+  if (missing && !runs.length) {
+    // ผู้เล่นลบบรรทัดค่าเซนเซอร์ทิ้ง: รันโค้ดตามที่เขียนให้ดู แล้วบอกว่าผิดตรงไหน
+    result = await compiler.compile(code, tests[0].stdin || "");
+    verdict = judgeOutput(def, tests[0].expected, code, result);
+    verdict.pass = false;
+    verdict.requireMsg = `ห้ามลบหรือเปลี่ยนชื่อบรรทัดที่ประกาศตัวแปร ${missing} (ค่าเซนเซอร์) เกมต้องใช้บรรทัดนั้นใส่ค่าทดสอบ`;
+  } else {
+    const failIdx = runs.findIndex((x) => !x.v.pass);
+    const shown = failIdx >= 0 ? failIdx : 0;
+    result = runs[shown].r;
+    verdict = { ...runs[shown].v, shown, requireMsg };
+    verdict.pass = failIdx < 0 && runs.length === tests.length && !requireMsg;
+    if (tests.length > 1) {
+      verdict.tests = tests.map((t, i) => ({
+        label: t.label || "", stdin: t.stdin || "", ran: i < runs.length, pass: i < runs.length && runs[i].v.pass,
+      }));
+    }
+  }
   recordRun(id, code, result, verdict, me.name);
   net.send("run", { id, code, result, verdict, by: me.name });
 }
@@ -222,7 +284,8 @@ function recordRun(id, code, result, verdict, by) {
 function onTerminalSolved(id) {
   const msg = game.def.onSolved?.[id];
   const all = game.def.terminals.every((t) => game.state.terminals[t.id].solved);
-  say(all ? [msg, game.def.allSolved].filter(Boolean) : [msg].filter(Boolean));
+  const extra = game.def.afterSolved?.(game.state, id);
+  say(all ? [msg, game.def.allSolved].filter(Boolean) : [msg, extra].filter(Boolean));
   flash();
 }
 
@@ -250,13 +313,26 @@ net.on("hello", ({ name }) => {
   }
 });
 net.on("sync", ({ state, host }) => {
-  // เพื่อน: ได้สถานะห้องจากโฮสต์
+  // เพื่อน: ได้สถานะห้องจากโฮสต์ (ตอนเข้าห้อง หรือเมื่อโฮสต์ย้ายไปด่านถัดไป)
   voice.setAvailable(true);
-  partner = { name: host.name, slot: 0, focus: null };
-  world.ensureRemote(host.name, COLORS[0]);
-  setRoomBadge($("#room").textContent + ` · กับ ${host.name}`);
+  if (!partner) {
+    partner = { name: host.name, slot: 0, focus: null };
+    world.ensureRemote(host.name, COLORS[0]);
+    if (!$("#room").textContent.includes(" · กับ ")) setRoomBadge($("#room").textContent + ` · กับ ${host.name}`);
+  }
   if (!game) loadLevel(state.levelId, state);
-  else { game.state = state; applyState(); }
+  else if (game.state.levelId !== state.levelId) {
+    loadLevel(state.levelId, state);
+    toast(`ย้ายไป${game.def.title} พร้อมกับ ${host.name}`);
+  } else { game.state = state; applyState(); }
+});
+net.on("advance", ({ from }) => {
+  // โฮสต์: เพื่อนกดไปด่านถัดไป ย้ายทั้งคู่พร้อมกัน (ถ้ายังอยู่ด่านเดียวกัน)
+  if (!net.isHost || !game || game.def.id !== from) return;
+  const next = nextLevelDef();
+  if (!next) return;
+  toast(`${partner ? partner.name : "เพื่อน"} พาไปด่านถัดไป`);
+  advanceLevel();
 });
 net.on("pose", (p) => world.remote && world.remote.setState(p));
 net.on("focus", ({ id }) => {
@@ -291,7 +367,7 @@ function sendPose() {
 }
 
 // ---------------- HUD ----------------
-let sayQueue = [], saying = false;
+let sayQueue = [], saying = false, sayTimer = 0;
 function say(lines) {
   sayQueue.push(...lines);
   if (!saying) nextLine();
@@ -303,7 +379,7 @@ function nextLine() {
   const line = sayQueue.shift();
   el.hidden = false;
   el.textContent = line;
-  setTimeout(nextLine, Math.max(3500, line.length * 70));
+  sayTimer = setTimeout(nextLine, Math.max(3500, line.length * 70));
 }
 function toast(msg) {
   const t = document.createElement("div");
@@ -322,11 +398,27 @@ function onLevelComplete() {
   game.state.complete = true;
   const done = store.get("done", []);
   if (!done.includes(game.def.id)) store.set("done", [...done, game.def.id]);
+  if (editor.isOpen) closeEditor();
   world.setControls(false);
+  const next = nextLevelDef();
+  if (!next) { showEnding(); return; }
   $("#complete-title").textContent = `ผ่าน${game.def.title.replace(/^ด่าน \d+: /, "ด่าน ")} แล้ว!`;
+  $("#complete-text").textContent = game.def.outro || "";
+  $("#complete-next").disabled = false;
+  $("#complete-next").textContent = `ไป${next.title} →`;
+  $("#complete-next-note").textContent = `ด่านถัดไปใช้ความรู้จาก${next.lessonTitle}` +
+    (net.connected ? (net.isHost ? " เมื่อกดแล้ว เพื่อนจะย้ายไปพร้อมกัน" : " เมื่อกดแล้ว จะย้ายไปพร้อมกับโฮสต์") : "");
   $("#complete").hidden = false;
 }
+function showEnding() {
+  const done = store.get("done", []);
+  $("#ending-levels").innerHTML = LEVELS.map((l) =>
+    `<li class="${done.includes(l.id) ? "ok" : ""}">${done.includes(l.id) ? "✔" : "○"} ${l.title.replace(/^ด่าน (\d+): /, "ด่าน $1 · ")}</li>`).join("");
+  $("#ending").hidden = false;
+}
 $("#complete-stay").addEventListener("click", () => { $("#complete").hidden = true; world.setControls(true); });
+$("#complete-next").addEventListener("click", () => advanceLevel());
+$("#ending-stay").addEventListener("click", () => { $("#ending").hidden = true; world.setControls(true); });
 
 // สำหรับดีบักใน DevTools: __ns7.world, __ns7.game()
 window.__ns7 = { world, game: () => game, openEditor, voice, net };

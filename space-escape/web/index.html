@@ -106,10 +106,30 @@
   <div class="modal-card">
     <p class="eyebrow">ภารกิจสำเร็จ</p>
     <h2 id="complete-title">ผ่านด่านแล้ว!</h2>
-    <p>ด่านถัดไปจะเปิดเมื่อเรียนบทเรียนถัดไปจบ กลับไปทำแบบฝึกหัดในคอร์สต่อได้เลย</p>
+    <p id="complete-text"></p>
+    <p id="complete-next-note" class="muted"></p>
+    <div class="row">
+      <button id="complete-next" type="button" class="primary">ไปด่านถัดไป →</button>
+      <button id="complete-stay" type="button">เดินเล่นในห้องนี้ต่อ</button>
+      <a class="button ghost" href="../course.html">กลับไปที่คอร์ส</a>
+    </div>
+  </div>
+</section>
+
+<!-- ฉากจบ (หลังด่านสุดท้าย) -->
+<section id="ending" class="modal ending" hidden>
+  <div class="modal-card">
+    <p class="eyebrow">NORTHSTAR-7 · บันทึกภารกิจ</p>
+    <h2>ส่งสัญญาณถึงฐานสำเร็จ</h2>
+    <p>สะพานเดินเรือกลับมาทำงานครบทุกระบบ ยานตั้งเส้นทางไปยังจุดนัดพบได้แล้ว และฐาน LUNA-3 ตอบกลับมาเป็นครั้งแรกนับตั้งแต่ยานชน</p>
+    <blockquote>“ฐาน LUNA-3 ถึง NORTHSTAR-7: ได้รับสัญญาณและรายงานเสบียงแล้ว ยานกู้ภัยออกเดินทางแล้ว คาดว่าจะถึงจุดนัดพบในอีก 72 ชั่วโมง ขอให้ลูกเรือซ่อมยานต่อไประหว่างรอ”</blockquote>
+    <p>MAYA: ขอบคุณที่ช่วยกันกู้ยานมาถึงตรงนี้ ทุกระบบที่ฟื้นขึ้นมาเกิดจากโปรแกรมที่คุณเขียนเองทั้งหมด</p>
+    <p class="label">ห้องที่กู้แล้ว</p>
+    <ul id="ending-levels" class="ending-levels"></ul>
+    <p class="muted">ภารกิจต่อไปจะเปิดพร้อมกับบทเรียนบทถัดไป ระหว่างนี้กลับไปทบทวนและทำแบบฝึกหัดในคอร์สได้</p>
     <div class="row">
       <a class="button primary" href="../course.html">กลับไปที่คอร์ส</a>
-      <button id="complete-stay" type="button">เดินเล่นในยานต่อ</button>
+      <button id="ending-stay" type="button">อยู่บนสะพานต่อ</button>
     </div>
   </div>
 </section>

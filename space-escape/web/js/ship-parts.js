@@ -46,7 +46,7 @@ export function buildRoom(world, { minX, maxX, minZ, maxZ, height = 3.6, doorFro
   }
 }
 
-function wallWithGap(world, minX, maxX, z, height, gap) {
+export function wallWithGap(world, minX, maxX, z, height, gap) {
   const { mat } = world;
   if (!gap) { world.box(maxX - minX, height, 0.2, mat.hull, (minX + maxX) / 2, height / 2, z); return; }
   const { x0, x1, h } = gap;
@@ -182,4 +182,65 @@ export function cryoPod(world, x, z, rotY = 0) {
   const hw = 0.45 * c + 1.05 * s, hd = 0.45 * s + 1.05 * c;
   world.addCollider(x - hw, x + hw, z - hd, z + hd);
   return g;
+}
+
+/** ลังสินค้า (ชนได้) */
+export function crate(world, { x, z, w = 1.1, h = 0.9, d = 1.1, y = 0, color = 0x6b5a3a }) {
+  const m = new THREE.MeshStandardMaterial({ color, metalness: 0.3, roughness: 0.75 });
+  const box = world.box(w, h, d, m, x, y + h / 2, z, { collide: y === 0 });
+  const band = new THREE.Mesh(new THREE.BoxGeometry(w + 0.02, 0.08, d + 0.02), world.mat.trim);
+  band.position.set(x, y + h * 0.8, z);
+  world.scene.add(band);
+  return box;
+}
+
+/**
+ * ทางเดินออกจากห้อง ต่อจากประตูที่ผนังหน้า (z = doorZ) ยาวไปทาง -z พร้อมป้ายบอกด่านถัดไปที่ปลายทาง
+ * คืนค่าขอบเขตของพื้นที่ปลายทางเดิน ใช้เป็น trigger จบด่าน
+ */
+export function exitCorridor(world, { x = 0, doorZ, length = 7, title, sub }) {
+  const cz = doorZ - length / 2 - 0.1, endZ = doorZ - length - 0.1;
+  world.box(0.2, 3, length, world.mat.hull, x - 1.4, 1.5, cz);
+  world.box(0.2, 3, length, world.mat.hull, x + 1.4, 1.5, cz);
+  world.box(2.8, 0.1, length, world.mat.floor, x, -0.05, cz, { collide: false });
+  world.box(2.8, 0.1, length, world.mat.hullDark, x, 3.05, cz, { collide: false });
+  world.box(3, 3, 0.2, world.mat.hullDark, x, 1.5, endZ - 0.1);
+  wallSign(world, { x, y: 1.9, z: endZ + 0.02, rotY: 0, w: 2.4, h: 0.9, draw: (c, W, H) => {
+    c.fillStyle = "#0b1620"; c.fillRect(0, 0, W, H);
+    c.fillStyle = "#ffd27a"; c.font = `700 70px ${FONT_BODY}`; c.textAlign = "center";
+    c.fillText(title, W / 2, 150);
+    c.fillStyle = "#9fb3c4"; c.font = `40px ${FONT_BODY}`;
+    c.fillText(sub, W / 2, 250);
+  } });
+  const lamp = new THREE.PointLight(0xffd27a, 1.2, 6, 1.5);
+  lamp.position.set(x, 2.6, endZ + 1.5);
+  world.scene.add(lamp);
+  return { minX: x - 1.4, maxX: x + 1.4, minZ: endZ, maxZ: endZ + length * 0.55 };
+}
+
+/** ป้ายข้อมูลบนผนัง/ลัง: หัวข้อ + ค่าตัวใหญ่ (ใช้แสดงค่าที่ผู้เล่นต้องอ่านไปใส่ในโปรแกรม) */
+export function dataSign(world, { x, y, z, rotY, w = 1.4, h = 0.8, label, value, unit = "", color = "#4fc3b8" }) {
+  return wallSign(world, { x, y, z, rotY, w, h, draw: (c, W, H) => {
+    c.fillStyle = "rgba(6,14,22,.92)"; c.fillRect(0, 0, W, H);
+    c.strokeStyle = color; c.lineWidth = 10; c.strokeRect(8, 8, W - 16, H - 16);
+    c.fillStyle = color; c.textAlign = "center"; c.textBaseline = "middle";
+    c.font = `600 ${Math.round(H * 0.15)}px ${FONT_BODY}`; c.fillText(label, W / 2, H * 0.24);
+    c.fillStyle = "#e9f6f5"; c.font = `700 ${Math.round(H * 0.34)}px ${FONT_MONO}`;
+    c.fillText(String(value), W / 2, H * 0.6);
+    if (unit) { c.fillStyle = "#9fb3c4"; c.font = `${Math.round(H * 0.11)}px ${FONT_BODY}`; c.fillText(unit, W / 2, H * 0.86); }
+  } });
+}
+
+/** ไฟห้องแบบมาตรฐาน: แสงรอบตัว + หลอดไฟบนเพดาน คืนค่า lights สำหรับปรับความสว่างภายหลัง */
+export function roomLights(world, points, { color = 0xe8f1ff, intensity = 2, distance = 12, height = 3.3, ambient = 0.5 } = {}) {
+  const hemi = new THREE.HemisphereLight(0x8899aa, 0x111111, ambient);
+  world.scene.add(hemi);
+  const lights = points.map(([x, z]) => {
+    const l = new THREE.PointLight(color, intensity, distance, 1.2);
+    l.position.set(x, height, z);
+    world.scene.add(l);
+    return l;
+  });
+  (world.ceilingStrips || []).forEach((s) => (s.material.emissiveIntensity = 2));
+  return { hemi, lights };
 }
