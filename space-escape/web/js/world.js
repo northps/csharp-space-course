@@ -56,18 +56,29 @@ export class World {
 
     c.addEventListener("click", () => {
       if (!this.controlsEnabled) return;
-      if (document.pointerLockElement !== c) c.requestPointerLock?.()?.catch?.(() => {});
+      if (document.pointerLockElement === c) return;
+      // unadjustedMovement = ใช้การขยับเมาส์ดิบ ไม่ผ่านการเร่งความเร็วของระบบปฏิบัติการ (มุมกล้องนิ่งกว่า)
+      // เบราว์เซอร์ที่ไม่รองรับจะปฏิเสธ จึงลองแบบธรรมดาอีกครั้ง
+      const p = c.requestPointerLock?.({ unadjustedMovement: true });
+      p?.catch?.(() => c.requestPointerLock?.()?.catch?.(() => {}));
     });
     // มองด้วยเมาส์: ใช้ pointer lock ถ้าได้, ถ้าไม่ได้ให้ลากเมาส์แทน
     let dragging = false;
-    c.addEventListener("mousedown", () => { dragging = true; });
+    let skip = 0;   // จำนวน event ที่ต้องทิ้งหลังล็อก/ปล่อยเมาส์ (event แรก ๆ มักมีระยะกระโดดจากการย้ายเคอร์เซอร์)
+    c.addEventListener("mousedown", () => { dragging = true; skip = Math.max(skip, 1); });
     addEventListener("mouseup", () => { dragging = false; });
+    document.addEventListener("pointerlockchange", () => { skip = 2; });
     addEventListener("mousemove", (e) => {
       if (!this.controlsEnabled) return;
       const locked = document.pointerLockElement === c;
       if (!locked && !dragging) return;
-      this.player.yaw -= e.movementX * 0.0022;
-      this.player.pitch = Math.max(-1.35, Math.min(1.35, this.player.pitch - e.movementY * 0.0022));
+      if (skip > 0) { skip--; return; }
+      const dx = e.movementX, dy = e.movementY;
+      // Chrome บน Windows ส่งค่าขยับผิดปกติขนาดใหญ่มาเป็นครั้งคราวตอนล็อกเมาส์ ทำให้กล้องสะบัด: ทิ้ง event นั้นไปเลย
+      if (Math.abs(dx) > 250 || Math.abs(dy) > 250) return;
+      const s = 0.0022;
+      this.player.yaw -= Math.max(-80, Math.min(80, dx)) * s;
+      this.player.pitch = Math.max(-1.35, Math.min(1.35, this.player.pitch - Math.max(-80, Math.min(80, dy)) * s));
     });
   }
 
