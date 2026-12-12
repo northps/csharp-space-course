@@ -133,7 +133,7 @@ function loadLevel(levelId, incomingState) {
     saying = false;
     world.clearLevel();
   }
-  const built = def.build(world, { onLevelComplete });
+  const built = def.build(world, { onLevelComplete, toast });
   game = { def, built, state };
   if (partner) partner.focus = null;
 
@@ -412,6 +412,8 @@ function onLevelComplete() {
 }
 function showEnding() {
   const done = store.get("done", []);
+  $("#ending-title").textContent = game.def.ending?.title || "ภารกิจสำเร็จ";
+  $("#ending-text").innerHTML = game.def.ending?.html || "";
   $("#ending-levels").innerHTML = LEVELS.map((l) =>
     `<li class="${done.includes(l.id) ? "ok" : ""}">${done.includes(l.id) ? "✔" : "○"} ${l.title.replace(/^ด่าน (\d+): /, "ด่าน $1 · ")}</li>`).join("");
   $("#ending").hidden = false;
