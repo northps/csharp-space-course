@@ -258,6 +258,7 @@ async function runCode(id, code) {
     verdict = { ...runs[shown].v, shown, requireMsg };
     verdict.pass = failIdx < 0 && runs.length === tests.length && !requireMsg;
     if (tests.length > 1) {
+      if (runs[0].r.ok) verdict.firstOutput = (runs[0].r.output || "").slice(0, 4000);   // ให้ฉากนำผลของชุดที่ 1 ไปแสดงได้ (ด่าน 6)
       verdict.tests = tests.map((t, i) => ({
         label: t.label || "", stdin: t.stdin || "", ran: i < runs.length, pass: i < runs.length && runs[i].v.pass,
       }));
