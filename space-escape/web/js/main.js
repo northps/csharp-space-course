@@ -2,7 +2,7 @@
 import { World } from "./world.js";
 import { Compiler } from "./compiler.js";
 import { Net, randomRoomCode } from "./net.js";
-import { Editor, testsFor, prepareCode, judgeOutput } from "./editor.js";
+import { Editor, testsFor, prepareCode, judgeOutput, withCall, afterCall } from "./editor.js";
 import { Voice } from "./voice.js";
 import { LEVELS } from "./levels/index.js";
 
@@ -236,11 +236,20 @@ async function runCode(id, code) {
   const outputOnly = { ...def, require: null };   // ตรวจผลลัพธ์ทีละชุด แล้วค่อยตรวจข้อบังคับ (require) ครั้งเดียวตอนท้าย
   const requireMsg = def.require ? def.require(code) : null;
   const runs = [];
-  let result = null, verdict = null, missing = null;
+  let result = null, verdict = null, missing = null, callError = null;
   for (const t of tests) {
     const prep = prepareCode(code, t.vars);
     if (prep.missing) { missing = prep.missing; break; }
-    const r = await compiler.compile(prep.code, t.stdin || "");
+    const r = t.call
+      ? afterCall(await compiler.compile(withCall(prep.code, t.call), t.stdin || ""))
+      : await compiler.compile(prep.code, t.stdin || "");
+    if (t.call && !r.ok) {
+      // โปรแกรมของผู้เล่นคอมไพล์ผ่านแล้ว (ชุดแรก) แปลว่าเกมเรียกเมธอดตามรูปแบบที่กำหนดไม่ได้
+      const d = r.diagnostics.find((x) => x.severity === "error");
+      callError = `${t.label} ไม่ได้${d ? ` (${d.id}: ${d.message})` : ""} ตรวจชื่อเมธอด ชนิดและลำดับของพารามิเตอร์ และชนิดของค่าที่ส่งกลับ`;
+      runs.push({ r, v: { pass: false } });
+      break;
+    }
     const v = judgeOutput(outputOnly, t.expected, code, r);
     runs.push({ r, v });
     if (!r.ok || r.timeout) break;   // คอมไพล์ไม่ผ่าน/ลูปไม่จบ: ชุดอื่นก็จะเป็นแบบเดียวกัน ไม่ต้องรันต่อ
@@ -253,12 +262,17 @@ async function runCode(id, code) {
     verdict.requireMsg = `ห้ามลบหรือเปลี่ยนชื่อบรรทัดที่ประกาศตัวแปร ${missing} (ค่าเซนเซอร์) เกมต้องใช้บรรทัดนั้นใส่ค่าทดสอบ`;
   } else {
     const failIdx = runs.findIndex((x) => !x.v.pass);
-    const shown = failIdx >= 0 ? failIdx : 0;
+    const shown = failIdx >= 0 && runs[failIdx].r.ok ? failIdx : 0;
     result = runs[shown].r;
-    verdict = { ...runs[shown].v, shown, requireMsg };
+    verdict = { ...runs[shown].v, shown, requireMsg: callError || requireMsg };
     verdict.pass = failIdx < 0 && runs.length === tests.length && !requireMsg;
     if (tests.length > 1) {
       if (runs[0].r.ok) verdict.firstOutput = (runs[0].r.output || "").slice(0, 4000);   // ให้ฉากนำผลของชุดที่ 1 ไปแสดงได้ (ด่าน 6)
+      if (def.probe && runs[0].r.ok && !callError && !runs.some((x) => x.r.timeout)) {
+        // ถามค่าจากเมธอดของผู้เล่นหลายค่า ให้ฉากนำไปใช้ต่อ (ด่าน 7)
+        const p = afterCall(await compiler.compile(withCall(code, def.probe)));
+        if (p.ok && !p.runtimeError) verdict.probe = p.output.slice(0, 8000);
+      }
       verdict.tests = tests.map((t, i) => ({
         label: t.label || "", stdin: t.stdin || "", ran: i < runs.length, pass: i < runs.length && runs[i].v.pass,
       }));

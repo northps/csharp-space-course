@@ -51,7 +51,7 @@ export class Compiler {
 function timeoutResult() {
   return {
     ok: true, diagnostics: [], output: "",
-    runtimeError: `โปรแกรมรันนานเกิน ${TIME_LIMIT_MS / 1000} วินาที จึงถูกหยุด (มีลูปที่ไม่มีวันจบหรือเปล่า?)`,
+    runtimeError: `โปรแกรมรันนานเกิน ${TIME_LIMIT_MS / 1000} วินาที จึงถูกหยุด (มีลูปที่ไม่มีวันจบ หรือเมธอดที่เรียกตัวเองไม่หยุดหรือเปล่า?)`,
     timeout: true,
   };
 }
